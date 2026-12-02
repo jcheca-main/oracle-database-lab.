@@ -87,3 +87,10 @@ Para la ley de Little, N = X · R, uso el throughput X y la latencia media R en 
 ## Parte H · Reflexión
 1. De todo el laboratorio, ¿qué cambio dio más mejora por menos riesgo? Justifícalo con tus números.
 2. Un caso no evaluable (sin ★) que hayas hecho y qué aprendiste de él (opcional, cuenta para la certificación).
+
+## C03 · Tormenta de hard parse
+
+- Con literales, las 5.000 llamadas tardaron 4.270 ms (0,854 ms por ficha), generaron 5.049 hard parses y dejaron hasta 1.251 cursores en la shared pool.
+- Con variables de enlace, tardaron 220 ms (0,044 ms por ficha), con 31 hard parses y 1 cursor. Recomiendo corregir la aplicación para usar binds: Oracle puede reutilizar el cursor y reduce el análisis y el consumo de CPU.
+- `CURSOR_SHARING=FORCE` redujo el tiempo a 310 ms y a 28 hard parses, pero es un parche; al sustituir literales de forma general puede afectar la selectividad que ve el optimizador. Se puede usar temporalmente mientras se corrige la aplicación.
+
