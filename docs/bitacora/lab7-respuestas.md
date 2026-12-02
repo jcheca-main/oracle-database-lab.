@@ -101,3 +101,10 @@ Para la ley de Little, N = X · R, uso el throughput X y la latencia media R en 
 - Al retirar el trigger, la PGA automática completó el informe en 1.030 ms sin escrituras ni lecturas de TEMP.
 - Para la pantalla, limitar la consulta a las 100 primeras filas fue aún más rápido: 190 ms, sin TEMP y con ordenación OPTIMAL. Conviene reducir las filas antes de ordenar cuando la interfaz no necesita el informe completo.
 
+
+## C07 · Plan estimado y ejecución real
+
+- EXPLAIN PLAN mostraba un INDEX RANGE SCAN, pero la ejecución real hacía TABLE ACCESS FULL. El bind llegaba como NUMBER mientras CODIGO_POSTAL es texto; Oracle aplicaba TO_NUMBER sobre la columna y no podía usar el índice normal.
+- La corrección fue enviar el bind con el tipo correcto desde la aplicación. La V2 usó IX_T6_PED_CP: las lecturas bajaron de 5.262 a 95 por búsqueda y el p95 de 76 a 2,7 ms.
+- EXPLAIN PLAN solo predice; DISPLAY_CURSOR permite revisar el plan real y los valores de bind. Una función o conversión sobre la columna en el predicado puede impedir el acceso por índice.
+
