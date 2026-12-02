@@ -94,3 +94,10 @@ Para la ley de Little, N = X · R, uso el throughput X y la latencia media R en 
 - Con variables de enlace, tardaron 220 ms (0,044 ms por ficha), con 31 hard parses y 1 cursor. Recomiendo corregir la aplicación para usar binds: Oracle puede reutilizar el cursor y reduce el análisis y el consumo de CPU.
 - `CURSOR_SHARING=FORCE` redujo el tiempo a 310 ms y a 28 hard parses, pero es un parche; al sustituir literales de forma general puede afectar la selectividad que ve el optimizador. Se puede usar temporalmente mientras se corrige la aplicación.
 
+
+## C04 · Ordenación y TEMP
+
+- El modo legado ordenó 1.000.000 de pedidos en 3.820 ms, pero escribió y leyó 5.460 bloques de TEMP (42,7 MB). El diagnóstico encontró un trigger de inicio de sesión que imponía WORKAREA_SIZE_POLICY=MANUAL y SORT_AREA_SIZE=1 MB, aunque la ordenación necesitaba 48 MB.
+- Al retirar el trigger, la PGA automática completó el informe en 1.030 ms sin escrituras ni lecturas de TEMP.
+- Para la pantalla, limitar la consulta a las 100 primeras filas fue aún más rápido: 190 ms, sin TEMP y con ordenación OPTIMAL. Conviene reducir las filas antes de ordenar cuando la interfaz no necesita el informe completo.
+
