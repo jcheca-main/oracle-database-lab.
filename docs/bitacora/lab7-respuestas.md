@@ -14,6 +14,16 @@ CÓMO SE RELLENA
 2. ¿Qué evento domina con 8 sesiones y qué significa en Oracle Free?
 3. Comprueba la ley de Little (N = X · R) con tus tres medidas.
 
+Con 1 sesión medí 6,0 llamadas/s y un p95 de 179,7 ms. Con 2 sesiones, 10,7 llamadas/s y 252 ms. Con 8 sesiones, 9,7 llamadas/s y 1.319,2 ms. Recomiendo un pool de 2 sesiones: atendió algo más que el pool de 8 y redujo el p95 aproximadamente un 81 %. Además, coincide con las 2 CPU disponibles. Evidencias: 20261202T201332Z_C01_entender.txt y 20261202T203137Z_C01_validar.txt.
+
+Con 8 sesiones dominó resmgr:cpu quantum, con el 73,7 % de las muestras. Indica que las sesiones esperan su turno de CPU porque Oracle Free limita la instancia a 2 CPU. El AAS fue 7,4, muy por encima de CPU_COUNT = 2, señal de que se acumuló cola. Evidencia: 20261202T202126Z_C01_diagnosticar.txt.
+
+Para la ley de Little, N = X · R, uso el throughput X y la latencia media R en segundos:
+- 1 sesión: 6,0 × 0,1619 = 0,97 ≈ 1,0
+- 2 sesiones: 10,7 × 0,1836 = 1,96 ≈ 2,0
+- 8 sesiones: 9,7 × 0,8039 = 7,80 ≈ 7,8
+
+
 ## Parte C · C03 · Literales y análisis completos
 1. Análisis completos y tiempo con literales, con variables de enlace y con CURSOR_SHARING = FORCE (tus cifras).
 2. ¿Por qué FORCE es un puente y no la solución? ¿Qué ve el DBA en V$SQL que lo delata (FORCE_MATCHING_SIGNATURE)?
