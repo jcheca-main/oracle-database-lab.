@@ -1,0 +1,9 @@
+== EVIDENCIA alumno=E017 hora=2026-12-03T17:00:35Z origen=t6/INC-611_verificar
+== EVIDENCIA contenedor=f49e437017b9 dbid=1509902213 arranque=2026-12-03T16:11:33 scn=9530389
+== INC-611 · verificar · alumno E017 · semilla 17
+
+Session altered.
+
+OK    Incidente INC-611 roto para E017 (semilla 17) el 2026-12-03 17:00 · listado de Ciudad1001 / COM16
+FALLO Clientes estimados en Ciudad1001 / COM16: 3 (reales 42)
+FALLO Existe la extensión (CIUDAD, COMUNIDAD) con estadísticas

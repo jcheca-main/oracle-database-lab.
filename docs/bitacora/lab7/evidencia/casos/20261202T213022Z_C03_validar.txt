@@ -1,0 +1,14 @@
+== EVIDENCIA alumno=E017 hora=2026-12-02T21:30:22Z origen=t6/C03_validar
+== EVIDENCIA contenedor=f49e437017b9 dbid=1509902213 arranque=2026-12-02T18:00:53 scn=8476474
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> SET ECHO OFF FEEDBACK OFF
+
+RESULTADO
+--------------------------------------------------------------------------------------------------------------
+OK    Hard parses: 31 con variables de enlace frente a 5049 con literales
+OK    Tiempo total: 220 ms frente a 4270 ms
+OK    Cursores en la shared pool: 1 con variables, 1251 con literales (y los que ya expulsó)
