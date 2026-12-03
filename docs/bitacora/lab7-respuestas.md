@@ -137,3 +137,11 @@ Para la ley de Little, N = X · R, uso el throughput X y la latencia media R en 
 - Mantener el índice también tiene coste: el cambio de canal generó 9.008 KB de redo sin mantenerlo y 10.403 KB con él (invisible o visible).
 - Incidencia del kit/estado previo: al crear el índice, Oracle devolvió ORA-00955 porque IX_T6_C14_PEND ya existía y estaba VISIBLE. La validación confirma el plan publicado y la mejora, pero esta ejecución no demuestra la prueba aislada del índice invisible.
 
+
+## C17 · Incidente INC-604
+
+- El SLO era p95 < 20 ms; la V1 dio 107,6 ms. ASH, AWR y ADDM señalaron la consulta 0dbx7196jdajy. El plan mostraba TABLE ACCESS FULL porque APP.BUSCAR_CP_V1 recibía NUMBER y Oracle aplicaba TO_NUMBER a CODIGO_POSTAL, que es VARCHAR2.
+- El único cambio fue usar APP.BUSCAR_CP_V2, que recibe VARCHAR2. Su plan usa INDEX RANGE SCAN en IX_T6_PED_CP.
+- Con la misma carga, la p95 bajó a 0,63 ms, las búsquedas aumentaron de 3.345 a 33.610 y las lecturas por ejecución bajaron de 5.264 a 96.
+- El cierre se comprobó con los deltas AWR antes/después, además de la validación del SLO, el índice usado y la línea base registrada.
+
