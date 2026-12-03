@@ -115,3 +115,10 @@ Para la ley de Little, N = X · R, uso el throughput X y la latencia media R en 
 - Se creó una estadística extendida para (CIUDAD, COMUNIDAD). El plan posterior estimó 50 clientes frente a 56 reales.
 - Incidencia del kit: las fases diagnosticar/validar buscan los cursores etiquetados en V$SQL. En esta ejecución no los encontraron y devolvieron estimaciones vacías; por eso la validación automática queda incompleta. La fase entender sí mostró 2,9 frente a 56, y la primera salida de solucionar mostró 50 frente a 56.
 
+
+## C12 · Estadísticas obsoletas tras la carga
+
+- Antes de actualizar estadísticas, CARRITO tenía 100 filas registradas, pero contenía 200.100; la tabla estaba marcada STALE=YES. El plan estimó 100 y procesó 200.000, con 212.257 lecturas lógicas y NESTED LOOPS.
+- Tras GATHER_TABLE_STATS, estimó y procesó 200.000 filas, eligió HASH JOIN y bajó a 5.907 lecturas lógicas.
+- La recogida automática ocurre en la ventana de mantenimiento nocturna y usa STALE_PERCENT=10. Para que un informe posterior a una carga use datos representativos, el proceso de carga debe recoger estadísticas al terminar.
+
