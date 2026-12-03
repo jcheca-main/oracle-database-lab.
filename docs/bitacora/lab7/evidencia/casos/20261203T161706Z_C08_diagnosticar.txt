@@ -1,0 +1,23 @@
+== EVIDENCIA alumno=E017 hora=2026-12-03T16:17:07Z origen=t6/C08_diagnosticar
+== EVIDENCIA contenedor=f49e437017b9 dbid=1509902213 arranque=2026-12-03T16:11:33 scn=9510594
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> SET ECHO OFF SERVEROUTPUT OFF LINESIZE 170
+
+PLAN_TABLE_OUTPUT
+------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  5qgz1p0cut7mx, child number 0
+
+BEGIN DBMS_OUTPUT.DISABLE; END;
+
+NOTE: cannot fetch plan for SQL_ID: 5qgz1p0cut7mx, CHILD_NUMBER: 0
+      Please verify value of SQL_ID and CHILD_NUMBER;
+      It could also be that the plan is no longer in cursor cache (check v$sql_plan)
+
+8 rows selected.
+
+-- Lectura: lee de dentro afuera. La PRIMERA línea donde E-Rows (× Starts) se aleja de A-Rows es la del filtro
+-- ciudad + comunidad sobre CLIENTE. Todo lo que está encima hereda el error (pedidos estimados frente a reales).

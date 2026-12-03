@@ -108,3 +108,10 @@ Para la ley de Little, N = X · R, uso el throughput X y la latencia media R en 
 - La corrección fue enviar el bind con el tipo correcto desde la aplicación. La V2 usó IX_T6_PED_CP: las lecturas bajaron de 5.262 a 95 por búsqueda y el p95 de 76 a 2,7 ms.
 - EXPLAIN PLAN solo predice; DISPLAY_CURSOR permite revisar el plan real y los valores de bind. Una función o conversión sobre la columna en el predicado puede impedir el acceso por índice.
 
+
+## C08 · Estimaciones y columnas correlacionadas
+
+- La consulta devolvió 56 clientes. Con estadísticas por columna, el optimizador estimaba 2,9 porque asumía independencia entre CIUDAD y COMUNIDAD; en estos datos cada ciudad pertenece a una sola comunidad.
+- Se creó una estadística extendida para (CIUDAD, COMUNIDAD). El plan posterior estimó 50 clientes frente a 56 reales.
+- Incidencia del kit: las fases diagnosticar/validar buscan los cursores etiquetados en V$SQL. En esta ejecución no los encontraron y devolvieron estimaciones vacías; por eso la validación automática queda incompleta. La fase entender sí mostró 2,9 frente a 56, y la primera salida de solucionar mostró 50 frente a 56.
+
