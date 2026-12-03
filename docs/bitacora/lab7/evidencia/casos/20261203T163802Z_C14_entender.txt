@@ -1,0 +1,20 @@
+== EVIDENCIA alumno=E017 hora=2026-12-03T16:38:02Z origen=t6/C14_entender
+== EVIDENCIA contenedor=f49e437017b9 dbid=1509902213 arranque=2026-12-03T16:11:33 scn=9518018
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> SET ECHO OFF
+
+MEDIDA                                             VALOR
+-------------------------------------------------- --------------------
+Pedidos que muestra el panel                       2056
+Pedidos que hay en la tabla                        1000000
+Lecturas lógicas por apertura del panel            5265
+Milisegundos por apertura                          21.9
+
+4 rows selected.
+
+-- Lectura: el panel enseña unos 2 000 pedidos (el 0,2 %) y para ello lee la tabla entera. 30 aperturas por hora son
+-- 30 recorridos completos de un millón de filas. La petición del jefe del call center: «que vaya instantáneo».

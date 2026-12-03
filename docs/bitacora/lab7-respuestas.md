@@ -129,3 +129,11 @@ Para la ley de Little, N = X · R, uso el throughput X y la latencia media R en 
 - Como la prueba fue adecuada, se publicaron. La validación confirmó la estimación exacta, un histograma FREQUENCY, ninguna estadística pendiente y PUBLISH=TRUE.
 - Para revertir un cambio se puede usar RESTORE_TABLE_STATS con el historial. LOCK_TABLE_STATS protege tablas de trabajo de recogidas involuntarias; una recogida normal devuelve ORA-20005 hasta desbloquearlas.
 
+
+## C14 · Índice compuesto para el panel
+
+- El panel devolvía 2.056 pedidos, pero hacía un recorrido completo: 5.265 lecturas lógicas y 21,9 ms por apertura.
+- Con IX_T6_C14_PEND (ESTADO, CANAL, FECHA_PEDIDO), el plan usó INDEX RANGE SCAN y bajó a 118 lecturas y 0,32 ms por apertura. El orden pone primero las igualdades y después el rango.
+- Mantener el índice también tiene coste: el cambio de canal generó 9.008 KB de redo sin mantenerlo y 10.403 KB con él (invisible o visible).
+- Incidencia del kit/estado previo: al crear el índice, Oracle devolvió ORA-00955 porque IX_T6_C14_PEND ya existía y estaba VISIBLE. La validación confirma el plan publicado y la mejora, pero esta ejecución no demuestra la prueba aislada del índice invisible.
+
