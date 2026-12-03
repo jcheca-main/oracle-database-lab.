@@ -145,3 +145,10 @@ Para la ley de Little, N = X · R, uso el throughput X y la latencia media R en 
 - Con la misma carga, la p95 bajó a 0,63 ms, las búsquedas aumentaron de 3.345 a 33.610 y las lecturas por ejecución bajaron de 5.264 a 96.
 - El cierre se comprobó con los deltas AWR antes/después, además de la validación del SLO, el índice usado y la línea base registrada.
 
+
+## C18 · SQL Plan Management
+
+- El mismo informe pasó del plan 1767728868, con 195 lecturas por ejecución, al 2571571058, con 5.227 lecturas, después de que las estadísticas perdieran el histograma de ESTADO.
+- Se cargó desde AWR el plan bueno como baseline aceptada. Con las estadísticas del martes todavía vigentes, SPM siguió usando el índice IX_T6_PED_ESTADO y bajó a 192 lecturas por ejecución.
+- La evolución comparó el plan automático nuevo con la baseline y lo dejó no aceptado porque rindió peor. SPM conserva planes probados; no corrige las estadísticas, que deben gestionarse por separado.
+
