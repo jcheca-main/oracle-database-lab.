@@ -122,3 +122,10 @@ Para la ley de Little, N = X · R, uso el throughput X y la latencia media R en 
 - Tras GATHER_TABLE_STATS, estimó y procesó 200.000 filas, eligió HASH JOIN y bajó a 5.907 lecturas lógicas.
 - La recogida automática ocurre en la ventana de mantenimiento nocturna y usa STALE_PERCENT=10. Para que un informe posterior a una carga use datos representativos, el proceso de carga debe recoger estadísticas al terminar.
 
+
+## C13 · Cambios de estadísticas con red
+
+- Con las estadísticas antiguas, el optimizador estimaba 250.000 pedidos con estado E; había 185.277. Se recogieron estadísticas nuevas con PUBLISH=FALSE y se probaron en una sola sesión: la estimación pasó a 185.277.
+- Como la prueba fue adecuada, se publicaron. La validación confirmó la estimación exacta, un histograma FREQUENCY, ninguna estadística pendiente y PUBLISH=TRUE.
+- Para revertir un cambio se puede usar RESTORE_TABLE_STATS con el historial. LOCK_TABLE_STATS protege tablas de trabajo de recogidas involuntarias; una recogida normal devuelve ORA-20005 hasta desbloquearlas.
+
