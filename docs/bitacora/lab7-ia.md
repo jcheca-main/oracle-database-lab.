@@ -21,10 +21,10 @@ CÓMO SE RELLENA (léelo y borra este comentario si quieres; el script de evalua
 Si he utilizado la IA como tutor del trabajo para que me ayude a poder realizar el laboratorio. Segun iba haciendo las cosas que ponia en el documento, he ido chekando que todo fuera bien y si tenia algun tipo d eproblema o duda, esta me lo intentaba solucionar. 
 
 ## Entrada 1
-- **Herramienta:** 
+- **Herramienta:** ChatGPT
 - **Prompt (literal, copiado tal cual):**
 ```text
-
+	ALTER SESSION SET CONTAINER = FREEPDB1; SHOW CON_NAME q es lo que hace esta linea de SQL?
 ```
 - **Código recibido (el fragmento, o la ruta del archivo donde está):**
 ```sql
@@ -34,4 +34,4 @@ SHOW CON_NAME
 - **Dónde lo usé (parte, script o pregunta):** Parte A, preparación y comprobación del entorno; issue #9 y rama 
 - **Propósito (para qué lo necesitaba):** Comprobar la base de datos.
 - **Qué hace (con mis palabras; línea a línea si es SQL corto):** La primera orden cambia el contexto de la sesión a la PDB y la segunda comprueba en cuál estoy.
-- **Evidencia de ejecución (archivo de docs/bitacora/lab7/evidencia con mi cabecera):** 
+- **Evidencia de ejecución (archivo de docs/bitacora/lab7/evidencia con mi cabecera):** -- 

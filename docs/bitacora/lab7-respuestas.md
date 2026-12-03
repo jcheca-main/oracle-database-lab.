@@ -60,7 +60,6 @@ Para la ley de Little, N = X · R, uso el throughput X y la latencia media R en 
 1. PLAN_HASH_VALUE y lecturas del lunes, del martes y con la línea base.
 2. ¿Qué hizo la evolución con el plan nuevo y por qué? ¿Qué queda pendiente para que no vuelva a pasar?
 
-## Parte G · Incidente 1 · INC-6NN
 - **Síntoma (con números):**
 - **Playbook y pasos seguidos (herramientas y vistas):**
 - **Causa raíz:**
@@ -68,7 +67,6 @@ Para la ley de Little, N = X · R, uso el throughput X y la latencia media R en 
 - **Verificación (archivo de evidencia con todo OK):**
 - **Prevención (qué evitaría que se repita):**
 
-## Parte G · Incidente 2 · INC-6NN
 - **Síntoma (con números):**
 - **Playbook y pasos seguidos (herramientas y vistas):**
 - **Causa raíz:**
@@ -76,7 +74,6 @@ Para la ley de Little, N = X · R, uso el throughput X y la latencia media R en 
 - **Verificación (archivo de evidencia con todo OK):**
 - **Prevención (qué evitaría que se repita):**
 
-## Parte G · Incidente 3 · INC-6NN
 - **Síntoma (con números):**
 - **Playbook y pasos seguidos (herramientas y vistas):**
 - **Causa raíz:**
@@ -151,4 +148,21 @@ Para la ley de Little, N = X · R, uso el throughput X y la latencia media R en 
 - El mismo informe pasó del plan 1767728868, con 195 lecturas por ejecución, al 2571571058, con 5.227 lecturas, después de que las estadísticas perdieran el histograma de ESTADO.
 - Se cargó desde AWR el plan bueno como baseline aceptada. Con las estadísticas del martes todavía vigentes, SPM siguió usando el índice IX_T6_PED_ESTADO y bajó a 192 lecturas por ejecución.
 - La evolución comparó el plan automático nuevo con la baseline y lo dejó no aceptado porque rindió peor. SPM conserva planes probados; no corrige las estadísticas, que deben gestionarse por separado.
+
+
+## Parte G · Incidente 1 · INC-606 · Búsqueda por código postal
+
+- La versión V2 tenía el tipo de dato correcto, pero `IX_T6_PED_CP` estaba `VALID` e `INVISIBLE`; por eso el plan hacía `TABLE ACCESS FULL`.
+- Al volverlo visible, la V2 usó el índice y bajó a 101 lecturas por búsqueda. `t6 indices PEDIDO` permitió comprobar visibilidad y estado.
+
+## Parte G · Incidente 2 · INC-611 · Listado por ciudad y comunidad
+
+- Para Ciudad1001/COM16, las estadísticas independientes estimaban 3 clientes frente a 42 reales.
+- Faltaba la extensión de columnas correlacionadas `(CIUDAD, COMUNIDAD)`. Al recrearla y recoger estadísticas, la estimación pasó a 50 frente a 42 reales.
+
+## Parte G · Incidente 3 · INC-612 · Recuperación de contraseña
+
+- La búsqueda con `UPPER(email)` hacía 1.426 lecturas porque faltaba el índice basado en función.
+- Se recreó `IX_T6_CLI_EMAIL_UP` sobre `UPPER(email)`. El plan volvió a `INDEX RANGE SCAN` y bajó a 4 lecturas por búsqueda.
+- Antes de borrar un índice, conviene ponerlo `INVISIBLE` y observar `DBA_INDEX_USAGE` durante semanas.
 
