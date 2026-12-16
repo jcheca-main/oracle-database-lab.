@@ -1,0 +1,6 @@
+
+==================== C03 · validar · la misma situación con la FK indexada ====================
+OK    índice que empieza por MOVIMIENTO.ID_CUENTA (1)
+  4.8  APP | Elapsed: 00:00:00.01
+OK    el DELETE de la cuenta sin hijos termina al instante con un INSERT abierto en la hija
+OK    sesiones esperando un bloqueo TM o TX (0)

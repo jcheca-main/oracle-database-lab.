@@ -1,0 +1,15 @@
+
+==================== C03 · entender · la baja no termina, y la cuenta no tiene ningún movimiento ====================
+  0.2  APP | SQL> SELECT COUNT(*) AS movimientos_10003 FROM movimiento WHERE id_cuenta = 10003;
+  0.2  APP | MOVIMIENTOS_10003
+  0.2  APP | -----------------
+  0.2  APP |                 0
+  0.2  APP | 1 row selected.
+  0.2  APP | SQL> SELECT action, status, event, seconds_in_wait AS seg FROM v$session WHERE module = 'L8-C03' ORDER BY action;
+  0.3  APP | ACTION           STATUS    EVENT                                   SEG
+  0.3  APP | ---------------- --------- -------------------------------- ----------
+  0.3  APP | bajas            ACTIVE    enq: TX - row lock contention             4
+  0.3  APP | cafeteria        INACTIVE  SQL*Net message from client               6
+  0.3  APP | 2 rows selected.
+  0.3       -- El DELETE de una cuenta SIN hijos espera a un INSERT de OTRA cuenta (la 55): no comparten ninguna fila
+  0.3       -- Siguiente fase: caso8 C03 diagnosticar

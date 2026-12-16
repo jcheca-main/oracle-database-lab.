@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""scripts/ops/autoria.py — comprobaciones de uso de IA y autoría de los Labs 6 y 7 (las mismas que aplica el docente).
+"""scripts/ops/autoria.py — comprobaciones de uso de IA y autoría de los Labs 6, 7 y 8 (las mismas que aplica el docente).
 
 Reglas fijas de la política de uso de IA (sin interpretación):
   D1  falta docs/bitacora/labN-ia.md, o no declara nada                                −0,5
@@ -13,7 +13,7 @@ Reglas fijas de la política de uso de IA (sin interpretación):
 
 Uso:  python3 scripts/ops/autoria.py [--lab 7] [--repo .] [--alumno E0NN] [--desde lab6-final] [--ia docs/bitacora/lab7-ia.md]
       --lab fija los valores por defecto de ese laboratorio (6 si no se indica: compatible con el Lab 6).
-Lo ejecutan scripts/lab6/09-verificacion-final.sh y scripts/lab7/09-verificacion-final.sh.
+Lo ejecutan los scripts/labN/09-verificacion-final.sh de los Labs 6, 7 y 8.
 Sale con el número de problemas encontrados.
 """
 import argparse

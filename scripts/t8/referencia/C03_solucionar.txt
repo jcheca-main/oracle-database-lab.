@@ -1,0 +1,14 @@
+
+==================== C03 · solucionar · el índice que falta ====================
+  0.0       -- 1) Lo urgente: se terminan las dos sesiones (la baja se relanza después; la cafetería reintenta su apunte)
+  2.1       -- 2) La causa: CREATE INDEX ... ONLINE (no impide el DML mientras se construye)
+  2.4  DBA | SQL> SET TIMING ON
+  2.4  DBA | SQL> CREATE INDEX u8.ix_mov_cuenta ON u8.movimiento (id_cuenta) ONLINE;
+  2.7  DBA | Index created.
+  2.7  DBA | Elapsed: 00:00:00.30
+  2.7  DBA | SQL> SET TIMING OFF
+  2.7  DBA | SQL> SELECT index_name, column_name, column_position FROM dba_ind_columns WHERE index_owner = 'U8' AND index_name = 'IX_MOV_CUENTA';
+  2.7  DBA | INDEX_NAME       COLUMN_NAME      COLUMN_POSITION
+  2.7  DBA | ---------------- ---------------- ---------------
+  2.7  DBA | IX_MOV_CUENTA    ID_CUENTA                      1
+  2.7  DBA | 1 row selected.

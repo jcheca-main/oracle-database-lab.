@@ -1,0 +1,20 @@
+
+==================== C04 · entender · tres ingresos de 100 a la vez ====================
+  0.3  I1  | SQL> EXEC DBMS_APPLICATION_INFO.SET_MODULE('L8-C04', 'ingreso 1')
+  0.3  I1  | PL/SQL procedure successfully completed.
+  0.4  I1  | SQL> EXEC l8_ingresar(400, 100)
+  0.8  I2  | SQL> EXEC DBMS_APPLICATION_INFO.SET_MODULE('L8-C04', 'ingreso 2')
+  0.8  I2  | PL/SQL procedure successfully completed.
+  0.8  I2  | SQL> EXEC l8_ingresar(400, 100)
+  1.2  I3  | SQL> EXEC DBMS_APPLICATION_INFO.SET_MODULE('L8-C04', 'ingreso 3')
+  1.2  I3  | PL/SQL procedure successfully completed.
+  1.2  I3  | SQL> EXEC l8_ingresar(400, 100)
+  1.4  I1  | PL/SQL procedure successfully completed.
+  1.8  I2  | PL/SQL procedure successfully completed.
+  2.2  I3  | PL/SQL procedure successfully completed.
+  2.4  APP | SQL> SELECT id_cuenta, saldo, 1300 AS saldo_esperado FROM cuenta WHERE id_cuenta = 400;
+  2.4  APP |  ID_CUENTA      SALDO SALDO_ESPERADO
+  2.4  APP | ---------- ---------- --------------
+  2.4  APP |        400       1100           1300
+  2.4  APP | 1 row selected.
+  2.4       -- Ningún error, ninguna espera... y faltan ingresos: es una ACTUALIZACIÓN PERDIDA (lost update)

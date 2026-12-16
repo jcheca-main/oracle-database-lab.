@@ -1,0 +1,26 @@
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> SELECT o.object_name, lo.session_id AS sid, s.module, s.action, s.status, s.last_call_et AS seg_inactiva,
+  2         DECODE(lo.locked_mode, 2, 'RS(2)', 3, 'RX(3)', 4, 'S(4)', 5, 'SRX(5)', 6, 'X(6)', lo.locked_mode) AS modo
+  3  FROM   v$locked_object lo JOIN dba_objects o ON o.object_id = lo.object_id JOIN v$session s ON s.sid = lo.session_id
+  4  WHERE  o.owner = 'U8' ORDER BY o.object_name;
+
+OBJECT_NAME         SID MODULE   ACTION           STATUS    SEG_INACTIVA MODO
+------------ ---------- -------- ---------------- --------- ------------ ----------------------------------------
+PAGO_PENDIEN        219 L8-C09   cobros           INACTIVE             5 RX(3)
+TE
+
+1 row selected.
+
+SYS@FREE> SELECT name, value FROM v$parameter WHERE name = 'ddl_lock_timeout';
+
+NAME                         VALUE
+---------------------------- --------------------
+ddl_lock_timeout             0
+
+1 row selected.
+
+SYS@FREE> Disconnected from Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free

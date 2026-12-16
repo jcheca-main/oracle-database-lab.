@@ -1,0 +1,3 @@
+
+==================== C10 · validar · los dos médicos piden salir a la vez, con el procedimiento corregido ====================
+OK    médicos de guardia tras las dos peticiones (1)

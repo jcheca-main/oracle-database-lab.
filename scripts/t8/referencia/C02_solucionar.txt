@@ -1,0 +1,20 @@
+
+==================== C02 · solucionar · el mismo orden de bloqueo para todos ====================
+  0.2  DBA | SQL> CREATE OR REPLACE PROCEDURE u8.l8_transferir (p_origen NUMBER, p_destino NUMBER, p_importe NUMBER) AS
+  0.2  DBA |   2    CURSOR c IS SELECT id_cuenta FROM u8.cuenta
+  0.2  DBA |   3                WHERE id_cuenta IN (p_origen, p_destino) ORDER BY id_cuenta FOR UPDATE;   -- orden fijo: menor id primero
+  0.2  DBA |   4  BEGIN
+  0.2  DBA |   5    FOR r IN c LOOP NULL; END LOOP;                                                -- las dos filas, en orden
+  0.2  DBA |   6    UPDATE u8.cuenta SET saldo = saldo - p_importe WHERE id_cuenta = p_origen;
+  0.2  DBA |   7    DBMS_SESSION.SLEEP(2);
+  0.2  DBA |   8    UPDATE u8.cuenta SET saldo = saldo + p_importe WHERE id_cuenta = p_destino;
+  0.2  DBA |   9  END;
+  0.2  DBA |  10  /
+  0.2  DBA | Procedure created.
+  0.3  DBA | SQL> SHOW ERRORS
+  0.3  DBA | No errors.
+  0.3  DBA | SQL> UPDATE u8.cuenta SET saldo = 1000 WHERE id_cuenta IN (201, 202);
+  0.3  DBA | 2 rows updated.
+  0.3  DBA | SQL> COMMIT;
+  0.3  DBA | Commit complete.
+  0.3       -- Las transferencias que falló el lote se repiten en validar

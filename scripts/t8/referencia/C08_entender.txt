@@ -1,0 +1,17 @@
+
+==================== C08 · entender · transferir 1500 de la cuenta 6 (saldo 1000) a la 7 ====================
+  0.3  APP | SQL> EXEC l8_transferir_v1(6, 7, 1500)
+  0.3  APP | aviso: ORA-02290: check constraint (U8.CK_SALDO_NO_NEGATIVO) violated
+  0.3  APP | PL/SQL procedure successfully completed.
+  0.3  APP | SQL> SELECT id_cuenta, saldo FROM cuenta WHERE id_cuenta IN (6, 7) ORDER BY 1;
+  0.3  APP |  ID_CUENTA      SALDO
+  0.3  APP | ---------- ----------
+  0.3  APP |          6       1000
+  0.3  APP |          7       2500
+  0.3  APP | 2 rows selected.
+  0.3  APP | SQL> SELECT SUM(saldo) AS suma_6_y_7 FROM cuenta WHERE id_cuenta IN (6, 7);
+  0.3  APP | SUMA_6_Y_7
+  0.3  APP | ----------
+  0.3  APP |       3500
+  0.3  APP | 1 row selected.
+  0.3       -- La suma era 2000 y ahora es 3500: el banco acaba de crear 1500 euros

@@ -1,0 +1,8 @@
+
+==================== C01 · provocar · una sesión abandonada con una fila bloqueada y tres que esperan ====================
+  2.3       -- S1 (pantalla de Ana): UPDATE de la cuenta 1 sin COMMIT; el usuario se va a comer
+  5.5       -- S2 (transferencia 1): UPDATE de la misma cuenta 1, con COMMIT
+  6.7       -- S3 (transferencia 2): UPDATE de la misma cuenta 1, con COMMIT
+  7.9       -- S4 (transferencia 3): UPDATE de la misma cuenta 1, con COMMIT
+ 11.2       -- Estado: 3 sesiones esperando un bloqueo de fila (enq: TX)
+ 11.2       -- Siguiente fase: caso8 C01 entender

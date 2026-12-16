@@ -1,0 +1,9 @@
+
+==================== C15 · entender · el extracto de la cuenta 77 sale vacío ====================
+  0.3  APP | SQL> SELECT COUNT(*) AS movimientos_77 FROM movimiento WHERE id_cuenta = 77;
+  0.3  APP | MOVIMIENTOS_77
+  0.3  APP | --------------
+  0.3  APP |              0
+  0.3  APP | 1 row selected.
+  0.3       -- El DELETE está confirmado: ROLLBACK ya no sirve. No hay copia de esta mañana y la base está en NOARCHIVELOG
+  0.3       -- Pero el undo de ese DELETE sigue ahí mientras lo cubra la retención: es lo que usa la consulta flashback

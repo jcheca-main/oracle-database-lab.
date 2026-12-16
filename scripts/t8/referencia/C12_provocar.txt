@@ -1,0 +1,10 @@
+
+==================== C12 · provocar · un cambio confirmado, otro pendiente y SHUTDOWN ABORT ====================
+  2.5  S1  | SQL> UPDATE cuenta SET saldo = 1111 WHERE id_cuenta = 1;
+  2.5  S1  | 1 row updated.
+  2.5  S1  | SQL> COMMIT;
+  2.5  S1  | Commit complete.
+  5.6       -- La cuenta 2 = 2222 está en la caché (y su redo, quizá ya en disco), pero NO confirmada
+  5.6       -- SHUTDOWN ABORT: la instancia muere sin checkpoint, sin cerrar ficheros y sin deshacer nada
+  5.9  DBA | ORACLE instance shut down.
+  6.0       -- Siguiente fase: caso8 C12 entender (la instancia está PARADA: es lo esperado)

@@ -1,0 +1,15 @@
+
+==================== C04 · provocar · el procedimiento de ingresos en producción ====================
+  0.2  DBA | SQL> CREATE OR REPLACE PROCEDURE u8.l8_ingresar (p_cuenta NUMBER, p_importe NUMBER) AS
+  0.2  DBA |   2    v_saldo NUMBER;
+  0.2  DBA |   3  BEGIN
+  0.2  DBA |   4    SELECT saldo INTO v_saldo FROM u8.cuenta WHERE id_cuenta = p_cuenta; -- 1) leer
+  0.2  DBA |   5    DBMS_SESSION.SLEEP(1); -- 2) antifraude
+  0.2  DBA |   6    UPDATE u8.cuenta SET saldo = v_saldo + p_importe WHERE id_cuenta = p_cuenta; -- 3) escribir
+  0.2  DBA |   7    COMMIT;
+  0.2  DBA |   8  END;
+  0.2  DBA |   9  /
+  0.2  DBA | Procedure created.
+  0.3  DBA | SQL> SHOW ERRORS
+  0.3  DBA | No errors.
+  0.3       -- Siguiente fase: caso8 C04 entender

@@ -1,0 +1,28 @@
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> SET ECHO OFF
+
+ ID_CUENTA      SALDO
+---------- ----------
+         1       1500
+
+1 row selected.
+
+== Variante de examen: «¿Qué nivel garantiza que dos consultas de la misma transacción vean los mismos datos?»
+SERIALIZABLE o SET TRANSACTION READ ONLY. READ COMMITTED (por defecto) solo garantiza la consistencia
+de cada sentencia: entre dos SELECT puede cambiar el resultado (lectura no repetible o fantasma).
+
+== Lo que debes retener
+1. Oracle nunca da lecturas sucias y los lectores no bloquean a los escritores (ni al revés): usa el undo.
+2. READ ONLY ve la foto del inicio de la transacción y da ORA-01456 si intenta escribir; si la foto es
+antigua y el undo ya no está, ORA-01555 (como en C05).
+3. SET TRANSACTION debe ser la PRIMERA sentencia de la transacción; COMMIT o ROLLBACK la terminan.
+
+1 row updated.
+
+Commit complete.
+
+SYS@FREE> Disconnected from Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free

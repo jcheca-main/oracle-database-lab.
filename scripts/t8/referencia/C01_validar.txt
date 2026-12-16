@@ -1,0 +1,6 @@
+
+==================== C01 · validar ====================
+OK    sesiones de C01 esperando un bloqueo de fila (0)
+OK    sesión bloqueadora de Ana terminada (0)
+OK    saldo de la cuenta 1 (1000 + 3 transferencias de 5; el -10 de Ana se deshizo) (1015)
+OK    MAX_IDLE_BLOCKER_TIME = 5 minutos (prevención activa)

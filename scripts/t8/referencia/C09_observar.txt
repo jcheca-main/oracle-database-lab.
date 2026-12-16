@@ -1,0 +1,19 @@
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> SET ECHO OFF
+== Variante de examen (1Z0-182): «Un ALTER TABLE falla con ORA-00054. ¿Qué parámetro lo hace esperar?»
+DDL_LOCK_TIMEOUT (segundos; 0 por defecto = no espera). Se pone en la sesión del script de mantenimiento.
+NOWAIT y WAIT n son de SELECT ... FOR UPDATE; en 26ai, ORA-00054 llega con ORA-40097 y el XID del bloqueador.
+SKIP LOCKED: varios trabajadores sacan filas de la misma cola sin esperarse.
+
+== Lo que debes retener
+1. ORA-00054 = el recurso está ocupado y tú pediste no esperar (o no esperar más de N).
+2. V$LOCKED_OBJECT dice quién tiene la tabla; V$SESSION, desde cuándo.
+3. Es el incidente INC-807 del banco de incidentes.
+
+Table altered.
+
+SYS@FREE> Disconnected from Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free

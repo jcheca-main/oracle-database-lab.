@@ -1,0 +1,29 @@
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> CREATE OR REPLACE PROCEDURE u8.l8_transferir_v1 (p_origen NUMBER, p_destino NUMBER, p_importe NUMBER) AS
+  2  BEGIN
+  3    UPDATE u8.cuenta SET saldo = saldo + p_importe WHERE id_cuenta = p_destino;
+  4    UPDATE u8.cuenta SET saldo = saldo - p_importe WHERE id_cuenta = p_origen;
+  5    COMMIT;
+  6  EXCEPTION WHEN OTHERS THEN
+  7    ROLLBACK;   -- deshace la transferencia ENTERA
+  8    RAISE;      -- y avisa: un error nunca se silencia
+  9  END;
+ 10  /
+
+Procedure created.
+
+SYS@FREE> SHOW ERRORS
+No errors.
+SYS@FREE> UPDATE u8.cuenta SET saldo = 1000 WHERE id_cuenta IN (6, 7);
+
+2 rows updated.
+
+SYS@FREE> COMMIT;
+
+Commit complete.
+
+SYS@FREE> Disconnected from Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free

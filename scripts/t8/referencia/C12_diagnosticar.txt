@@ -1,0 +1,7 @@
+
+==================== C12 · diagnosticar · las últimas líneas del alert log ====================
+  0.1  DBA | Instance terminated by USER, PID = 4515
+  0.1  DBA | Shutting down Oracle instance (abort) (OS id: 11175).
+  0.1  DBA | USER (ospid: 11175): terminating the instance
+  0.1  DBA | Instance terminated by USER, PID = 11175
+  0.2  DBA | procesos PMON de la instancia en marcha: 0

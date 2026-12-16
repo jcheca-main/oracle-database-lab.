@@ -1,0 +1,32 @@
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> CREATE OR REPLACE PROCEDURE u8.l8_pagar (p_origen NUMBER, p_destino NUMBER, p_importe NUMBER, p_comision NUMBER) AS
+  2  BEGIN
+  3    UPDATE u8.cuenta SET saldo = saldo - p_importe WHERE id_cuenta = p_origen;     -- 1) el pago
+  4    UPDATE u8.cuenta SET saldo = saldo + p_importe WHERE id_cuenta = p_destino;
+  5    SAVEPOINT antes_comision;
+  6    BEGIN
+  7      UPDATE u8.cuenta SET saldo = saldo - 2 WHERE id_cuenta = p_comision;         -- 2) la comisión
+  8    EXCEPTION WHEN OTHERS THEN
+  9      ROLLBACK TO SAVEPOINT antes_comision;                                        -- deshace solo la comisión
+ 10      INSERT INTO u8.pago_pendiente (id_pago, id_cuenta, importe, estado)
+ 11        SELECT NVL(MAX(id_pago), 0) + 1, p_comision, 2, 'COMISION' FROM u8.pago_pendiente;
+ 12      DBMS_OUTPUT.PUT_LINE('comisión pendiente: ' || SQLERRM);
+ 13    END;
+ 14    COMMIT;
+ 15    DBMS_OUTPUT.PUT_LINE('PAGO OK');
+ 16  EXCEPTION WHEN OTHERS THEN
+ 17    ROLLBACK;
+ 18    DBMS_OUTPUT.PUT_LINE('PAGO FALLIDO: ' || SQLERRM);
+ 19    RAISE;
+ 20  END;
+ 21  /
+
+Procedure created.
+
+SYS@FREE> SHOW ERRORS
+No errors.
+SYS@FREE> Disconnected from Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free

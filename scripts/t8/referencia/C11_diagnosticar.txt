@@ -1,0 +1,30 @@
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> COLUMN evento FORMAT A36
+SYS@FREE> -- el tiempo que la PDB lleva esperando por bloqueos de fila, desde el arranque (la clase Application)
+SYS@FREE> SELECT event AS evento, total_waits AS esperas, ROUND(time_waited_micro / 1e6, 1) AS segundos
+  2  FROM   v$system_event WHERE event LIKE 'enq: TX - row lock%' ORDER BY time_waited_micro DESC;
+
+EVENTO                                  ESPERAS   SEGUNDOS
+------------------------------------ ---------- ----------
+enq: TX - row lock contention                37      208.1
+
+1 row selected.
+
+SYS@FREE> -- 26ai: las dos herramientas para una fila muy disputada
+SYS@FREE> SELECT name, value FROM v$parameter WHERE name IN ('txn_priority', 'priority_txns_high_wait_target', 'priority_txns_mode') ORDER BY name;
+
+NAME                         VALUE
+---------------------------- --------------------
+priority_txns_high_wait_targ 2147483647
+et
+
+priority_txns_mode           ROLLBACK
+txn_priority                 HIGH
+
+3 rows selected.
+
+SYS@FREE> Disconnected from Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free

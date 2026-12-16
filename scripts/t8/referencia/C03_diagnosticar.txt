@@ -1,0 +1,59 @@
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> COLUMN objeto FORMAT A12
+SYS@FREE> COLUMN tabla FORMAT A12
+SYS@FREE> COLUMN restriccion FORMAT A14
+SYS@FREE> COLUMN columnas FORMAT A12
+SYS@FREE> COLUMN apunta_a FORMAT A12
+SYS@FREE> -- 1) quién espera a quién y EN QUÉ OBJETO (ROW_WAIT_OBJ# apunta a la tabla hija MOVIMIENTO)
+SYS@FREE> SELECT s.sid, s.action, s.event, s.blocking_session AS bloqueador, o.object_name AS objeto
+  2  FROM   v$session s LEFT JOIN dba_objects o ON o.object_id = s.row_wait_obj#
+  3  WHERE  s.module = 'L8-C03' ORDER BY s.sid;
+
+       SID ACTION           EVENT                            BLOQUEADOR OBJETO
+---------- ---------------- -------------------------------- ---------- ------------
+        54 bajas            enq: TX - row lock contention           219 MOVIMIENTO
+       219 cafeteria        SQL*Net message from client
+
+2 rows selected.
+
+SYS@FREE> -- 2) los bloqueos (TM de tabla y TX de transacción). La firma de la FK sin índice en 26ai: el DELETE espera
+SYS@FREE> --    al TX del INSERT pidiendo modo S(4) (REQUEST), y su fila de espera está en MOVIMIENTO, una tabla en la que el
+SYS@FREE> --    DELETE no toca ninguna fila. En versiones anteriores aparecía como enq: TM - contention (TM S(4) sobre la hija).
+SYS@FREE> SELECT l.sid, s.action, l.type, DECODE(l.type, 'TM', o.object_name) AS objeto,
+  2         DECODE(l.lmode, 0, '-', 2, 'RS(2)', 3, 'RX(3)', 4, 'S(4)', 5, 'SRX(5)', 6, 'X(6)') AS lmode,
+  3         DECODE(l.request, 0, '-', 2, 'RS(2)', 3, 'RX(3)', 4, 'S(4)', 5, 'SRX(5)', 6, 'X(6)') AS request
+  4  FROM   v$lock l JOIN v$session s ON s.sid = l.sid LEFT JOIN dba_objects o ON o.object_id = l.id1
+  5  WHERE  s.module = 'L8-C03' AND l.type IN ('TM', 'TX') ORDER BY l.sid, l.type, objeto;
+
+       SID ACTION           TYPE OBJETO       LMODE    REQUEST
+---------- ---------------- ---- ------------ -------- --------
+        54 bajas            TM   CLIENTE      RS(2)    -
+        54 bajas            TM   CUENTA       RX(3)    -
+        54 bajas            TX                X(6)     -
+        54 bajas            TX                -        S(4)
+       219 cafeteria        TM   CUENTA       RX(3)    -
+       219 cafeteria        TM   MOVIMIENTO   RX(3)    -
+       219 cafeteria        TX                X(6)     -
+
+7 rows selected.
+
+SYS@FREE> -- 3) la causa: claves ajenas cuyas columnas no son el principio de ningún índice
+SYS@FREE> SELECT c.table_name AS tabla, c.constraint_name AS restriccion, cc.column_name AS columnas, c.r_constraint_name AS apunta_a
+  2  FROM   dba_constraints c JOIN dba_cons_columns cc ON cc.owner = c.owner AND cc.constraint_name = c.constraint_name
+  3  WHERE  c.owner = 'U8' AND c.constraint_type = 'R'
+  4  AND    NOT EXISTS (SELECT 1 FROM dba_ind_columns i WHERE i.table_owner = c.owner AND i.table_name = c.table_name
+  5                     AND i.column_name = cc.column_name AND i.column_position = cc.position)
+  6  ORDER  BY 1, 2;
+
+TABLA        RESTRICCION    COLUMNAS     APUNTA_A
+------------ -------------- ------------ ------------
+CUENTA       SYS_C009154    ID_CLIENTE   PK_CLIENTE
+MOVIMIENTO   FK_MOV_CUENTA  ID_CUENTA    PK_CUENTA
+
+2 rows selected.
+
+SYS@FREE> Disconnected from Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free

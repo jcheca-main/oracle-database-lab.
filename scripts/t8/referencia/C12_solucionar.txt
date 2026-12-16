@@ -1,0 +1,18 @@
+
+==================== C12 · solucionar · arrancar la instancia y abrir las PDB ====================
+  1.1  DBA | ORACLE instance started.
+  1.1  DBA | Total System Global Area 1603452272 bytes
+  1.1  DBA | Fixed Size		    5086576 bytes
+  1.1  DBA | Variable Size		  637534208 bytes
+  1.1  DBA | Database Buffers	  956301312 bytes
+  1.1  DBA | Redo Buffers		    4530176 bytes
+  1.1  DBA | Database mounted.
+  3.0  DBA | Database opened.
+  3.0  DBA | Pluggable database altered.
+  3.1  DBA | HORA	 MESSAGE_TEXT
+  3.1  DBA | -------- ----------------------------------------------------------------------------------------------------
+  3.1  DBA | 01:35:46 *** 2026-12-02T01:35:46.675676+00:00
+  3.1  DBA | 	 Crash Recovery excluding pdb 2 which was cleanly closed.
+  3.1  DBA | 01:35:46 Started redo application at
+  3.1  DBA | 01:35:46 Completed redo application of 6.78MB
+  3.1  DBA | 01:35:46 Completed crash recovery at

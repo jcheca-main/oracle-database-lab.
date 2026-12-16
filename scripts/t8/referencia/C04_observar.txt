@@ -1,0 +1,24 @@
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> SET ECHO OFF
+== Qué ha cambiado
+
+ ID_CUENTA      SALDO
+---------- ----------
+       400       1300
+
+1 row selected.
+
+== Variante de examen: «Dos usuarios leen 1000, uno suma 100 y otro 200. ¿Saldo final con READ COMMITTED?»
+1100 o 1200: el último en escribir pisa al otro. READ COMMITTED no lo impide (cada sentencia es correcta).
+Curas: (1) SELECT ... FOR UPDATE (pesimista); (2) UPDATE ... SET saldo = saldo + x (sin lectura previa)
+(3) columna VERSION y WHERE version = :v_leida (optimista: 0 filas = alguien cambió la fila antes).
+
+== Lo que debes retener
+1. La actualización perdida no da error ni espera: solo la encuentra quien revisa el código o los datos.
+2. Leer, calcular fuera y escribir un valor absoluto es el patrón que la provoca.
+3. La corrección serializa a los que tocan la misma fila: es el precio, y es correcto pagarlo.
+SYS@FREE> Disconnected from Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free

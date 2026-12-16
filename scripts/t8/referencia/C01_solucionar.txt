@@ -1,0 +1,38 @@
+
+==================== C01 · solucionar · terminar al bloqueador y prevenir que se repita ====================
+  0.2  DBA | SQL> -- 1) el bloqueador: el SID y SERIAL# que BLOCKING_SESSION señala (siempre los dos: el SID se reutiliza)
+  0.2  DBA | SQL> COLUMN orden FORMAT A62
+  0.2  DBA | SQL> SELECT 'ALTER SYSTEM KILL SESSION ''' || sid || ',' || serial# || ''' IMMEDIATE;' AS orden
+  0.3  DBA |   2  FROM   v$session WHERE sid IN (SELECT blocking_session FROM v$session WHERE module = 'L8-C01');
+  0.3  DBA | ORDEN
+  0.3  DBA | --------------------------------------------------------------
+  0.3  DBA | ALTER SYSTEM KILL SESSION '209,8743' IMMEDIATE;
+  0.3  DBA | 1 row selected.
+  0.3  DBA | SQL> DECLARE v VARCHAR2(200);
+  0.3  DBA |   2  BEGIN
+  0.3  DBA |   3    FOR s IN (SELECT sid, serial# FROM v$session WHERE sid IN (SELECT blocking_session FROM v$session WHERE module = 'L8-C01')) LOOP
+  0.3  DBA |   4      v := 'ALTER SYSTEM KILL SESSION ''' || s.sid || ',' || s.serial# || ''' IMMEDIATE';
+  0.3  DBA |   5      EXECUTE IMMEDIATE v;
+  0.3  DBA |   6      DBMS_OUTPUT.PUT_LINE('ejecutado: ' || v);
+  0.3  DBA |   7    END LOOP;
+  0.3  DBA |   8  END;
+  0.3  DBA |   9  /
+  0.3  DBA | PL/SQL procedure successfully completed.
+  0.3  DBA | SQL> EXEC DBMS_SESSION.SLEEP(3)
+  3.3  DBA | PL/SQL procedure successfully completed.
+  3.3  DBA | SQL> SELECT action, status, event FROM v$session WHERE module = 'L8-C01' ORDER BY action;
+  3.3  DBA | ACTION           STATUS    EVENT
+  3.3  DBA | ---------------- --------- --------------------------------
+  3.3  DBA | transferencia-1  INACTIVE  SQL*Net message from client
+  3.3  DBA | transferencia-2  INACTIVE  SQL*Net message from client
+  3.3  DBA | transferencia-3  INACTIVE  SQL*Net message from client
+  3.3  DBA | 3 rows selected.
+  3.3  DBA | SQL> -- 2) prevención (26ai): una sesión inactiva que bloquea más de 5 minutos se termina sola
+  3.3  DBA | SQL> ALTER SYSTEM SET max_idle_blocker_time = 5;
+  3.3  DBA | System altered.
+  3.3  DBA | SQL> SELECT name, value FROM v$parameter WHERE name = 'max_idle_blocker_time';
+  3.3  DBA | NAME                         VALUE
+  3.3  DBA | ---------------------------- --------------------
+  3.3  DBA | max_idle_blocker_time        5
+  3.3  DBA | 1 row selected.
+  3.3       -- Las transferencias que esperaban ya han confirmado; la de Ana (-10) se ha deshecho: se lo dices a Ana

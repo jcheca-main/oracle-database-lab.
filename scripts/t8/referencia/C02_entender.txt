@@ -1,0 +1,35 @@
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> COLUMN paso FORMAT A12
+SYS@FREE> COLUMN resultado FORMAT A60
+SYS@FREE> SELECT TO_CHAR(cuando, 'HH24:MI:SS') AS hora, paso, resultado FROM u8.l8_lote ORDER BY cuando;
+
+HORA     PASO         RESULTADO
+-------- ------------ ------------------------------------------------------------
+01:32:58 L1 201->202  ORA-00060: deadlock detected while waiting for resource
+01:32:58 L2 202->201  OK
+
+2 rows selected.
+
+SYS@FREE> SELECT id_cuenta, saldo FROM u8.cuenta WHERE id_cuenta IN (201, 202) ORDER BY 1;
+
+ ID_CUENTA      SALDO
+---------- ----------
+       201       1020
+       202        980
+
+2 rows selected.
+
+SYS@FREE> -- El dinero no se pierde (la suma sigue siendo 2000): la víctima deshizo su transferencia entera. Pero falta una.
+SYS@FREE> SELECT SUM(saldo) AS suma FROM u8.cuenta WHERE id_cuenta IN (201, 202);
+
+      SUMA
+----------
+      2000
+
+1 row selected.
+
+SYS@FREE> Disconnected from Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free

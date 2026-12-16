@@ -1,0 +1,9 @@
+
+==================== C10 · entender · los dos médicos piden salir a la vez ====================
+  3.2  DBA | SQL> SELECT medico, de_guardia FROM u8.guardia ORDER BY medico;
+  3.2  DBA | MEDICO     D
+  3.2  DBA | ---------- -
+  3.2  DBA | ALBA       N
+  3.2  DBA | BRUNO      N
+  3.2  DBA | 2 rows selected.
+  3.2       -- Cada uno vio 2 de guardia, cambió SU fila y confirmó: ninguno de guardia y ningún error (write skew)

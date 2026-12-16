@@ -1,0 +1,8 @@
+
+==================== C14 · validar · el informe READ ONLY con el ingreso de 500 € a la vez ====================
+OK    el informe empieza con SET TRANSACTION READ ONLY (SET TRANSACTION READ ONLY;)
+  3.4  R   | SQL> SELECT 'DIFERENCIA=' || (SUM(saldo) - :t1) AS cuadre FROM cuenta;
+  3.4  R   | DIFERENCIA=0
+OK    diferencia entre las dos sumas del informe (0)
+OK    el ingreso de 500 € quedó confirmado (saldo de la cuenta 1) (1500)
+OK    sesiones esperando un bloqueo (0)

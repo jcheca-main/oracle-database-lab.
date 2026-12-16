@@ -1,0 +1,21 @@
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> CREATE OR REPLACE PROCEDURE u8.l8_salir_guardia (p_medico VARCHAR2) AS
+  2    n NUMBER;
+  3  BEGIN
+  4    FOR r IN (SELECT medico FROM u8.guardia FOR UPDATE) LOOP NULL; END LOOP;   -- bloquea TODAS las filas de la regla
+  5    SELECT COUNT(*) INTO n FROM u8.guardia WHERE de_guardia = 'S';
+  6    DBMS_SESSION.SLEEP(2);
+  7    IF n >= 2 THEN UPDATE u8.guardia SET de_guardia = 'N' WHERE medico = p_medico; END IF;
+  8    COMMIT;
+  9  END;
+ 10  /
+
+Procedure created.
+
+SYS@FREE> SHOW ERRORS
+No errors.
+SYS@FREE> Disconnected from Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free

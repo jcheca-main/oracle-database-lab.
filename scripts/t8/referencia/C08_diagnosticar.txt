@@ -1,0 +1,43 @@
+
+==================== C08 · diagnosticar · qué deshace Oracle cuando una sentencia falla ====================
+  0.4  APP | SQL> UPDATE cuenta SET saldo = saldo + 1500 WHERE id_cuenta = 7;
+  0.4  APP | 1 row updated.
+  0.4  APP | SQL> UPDATE cuenta SET saldo = saldo - 1500 WHERE id_cuenta = 6;
+  0.4  APP | UPDATE cuenta SET saldo = saldo - 1500 WHERE id_cuenta = 6
+  0.4  APP | *
+  0.4  APP | ERROR at line 1:
+  0.4  APP | ORA-02290: check constraint (U8.CK_SALDO_NO_NEGATIVO) violated
+  0.4  APP | Help: https://docs.oracle.com/error-help/db/ora-02290/
+  0.4  APP | SQL> -- la segunda falla (CHECK saldo >= 0) y se deshace SOLA; la primera SIGUE hecha y la transacción, abierta
+  0.4  APP | SQL> SELECT id_cuenta, saldo FROM cuenta WHERE id_cuenta IN (6, 7) ORDER BY 1;
+  0.4  APP |  ID_CUENTA      SALDO
+  0.4  APP | ---------- ----------
+  0.4  APP |          6       1000
+  0.4  APP |          7       2500
+  0.4  APP | 2 rows selected.
+  0.4  APP | SQL> ROLLBACK;
+  0.4  APP | Rollback complete.
+  0.4  APP | SQL> -- la trampa del DDL: un CREATE (o ALTER, DROP, TRUNCATE) confirma ANTES lo que hubiera pendiente
+  0.4  APP | SQL> UPDATE cuenta SET saldo = saldo + 1 WHERE id_cuenta = 6;
+  0.4  APP | 1 row updated.
+  0.4  APP | SQL> CREATE TABLE l8_tmp (x NUMBER);
+  0.4  APP | Table created.
+  0.4  APP | SQL> ROLLBACK;
+  0.5  APP | Rollback complete.
+  0.5  APP | SQL> SELECT saldo AS saldo_6_tras_rollback FROM cuenta WHERE id_cuenta = 6;
+  0.5  APP | SALDO_6_TRAS_ROLLBACK
+  0.5  APP | ---------------------
+  0.5  APP |                  1001
+  0.5  APP | 1 row selected.
+  0.5  APP | SQL> DROP TABLE l8_tmp PURGE;
+  0.6  APP | Table dropped.
+  0.8  DBA | SQL> COLUMN text FORMAT A70
+  0.8  DBA | SQL> SELECT line, RTRIM(text, CHR(10)) AS text FROM dba_source WHERE owner = 'U8' AND name = 'L8_TRANSFERIR_V1' AND line >= 6 ORDER BY line;
+  0.9  DBA |       LINE TEXT
+  0.9  DBA | ---------- ----------------------------------------------------------------------
+  0.9  DBA |          6 EXCEPTION WHEN OTHERS THEN
+  0.9  DBA |          7   DBMS_OUTPUT.PUT_LINE('aviso: ' || SQLERRM);   -- «que no se pare la
+  0.9  DBA |            aplicación»
+  0.9  DBA |          8   COMMIT;
+  0.9  DBA |          9 END;
+  0.9  DBA | 4 rows selected.

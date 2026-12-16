@@ -1,0 +1,8 @@
+
+==================== C05 · validar · el informe y los lotes, otra vez ====================
+  0.2  R   |   6    DBMS_OUTPUT.PUT_LINE('INFORME OK: ' || n || ' filas leídas');
+  0.2  R   |   7  EXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('INFORME FALLIDO tras ' || n || ' filas'); RAISE;
+ 20.7  R   | INFORME OK: 200000 filas leídas
+OK    el informe termina sin ORA-01555
+OK    UNDO_RETENTION = 1800 s (más que el informe más largo)
+OK    el undo de la PDB puede crecer (AUTOEXTENSIBLE) (1)

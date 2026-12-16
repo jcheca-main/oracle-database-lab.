@@ -1,0 +1,22 @@
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> UPDATE u8.cuenta SET saldo = 1000 WHERE id_cuenta = 1;
+
+1 row updated.
+
+SYS@FREE> COMMIT;
+
+Commit complete.
+
+SYS@FREE> SELECT COUNT(*) AS cuentas, SUM(saldo) AS total FROM u8.cuenta;
+
+   CUENTAS      TOTAL
+---------- ----------
+     10000    9999000
+
+1 row selected.
+
+SYS@FREE> Disconnected from Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free

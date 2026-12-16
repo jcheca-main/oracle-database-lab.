@@ -1,0 +1,13 @@
+
+==================== C11 · entender · tres taquillas venden a la vez ====================
+  0.4  V1  | SQL> EXEC DBMS_APPLICATION_INFO.SET_MODULE('L8-C11', 'taquilla 1')
+  0.4  V1  | Elapsed: 00:00:00.00
+  0.8  V2  | SQL> EXEC DBMS_APPLICATION_INFO.SET_MODULE('L8-C11', 'taquilla 2')
+  1.4  V3  | SQL> EXEC DBMS_APPLICATION_INFO.SET_MODULE('L8-C11', 'taquilla 3')
+  3.4  DBA | ACTION           EVENT
+  3.4  DBA | taquilla 1       SQL*Net message from client
+  3.4  DBA | taquilla 2       enq: TX - row lock contention
+  3.4  V2  | Elapsed: 00:00:02.51
+  3.4  DBA | taquilla 3       enq: TX - row lock contention
+  6.4  V3  | Elapsed: 00:00:05.00
+  9.4       -- Cada taquilla espera a la anterior: 0 s, unos 3 s y unos 6 s. Con cien taquillas, una cola de minutos

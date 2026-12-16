@@ -1,0 +1,31 @@
+
+==================== C10 · diagnosticar · 1) el mismo caso con SERIALIZABLE ====================
+  3.2  DBA | SQL> SELECT medico, de_guardia FROM u8.guardia ORDER BY medico;
+  3.2  DBA | MEDICO     D
+  3.2  DBA | ---------- -
+  3.2  DBA | ALBA       N
+  3.2  DBA | BRUNO      N
+  3.2  DBA | 2 rows selected.
+
+==================== C10 · diagnosticar · 2) lo que SERIALIZABLE sí detecta: la MISMA fila cambiada por otro después de empezar ====================
+  3.5  S1  | SQL> SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+  3.5  S1  | Transaction set.
+  3.6  S1  | SQL> SELECT de_guardia FROM guardia WHERE medico = 'ALBA';
+  3.6  S1  | D
+  3.6  S1  | -
+  3.6  S1  | S
+  3.6  S1  | 1 row selected.
+  3.6  S1  | SQL> EXEC DBMS_SESSION.SLEEP(3)
+  4.6  S2  | SQL> UPDATE guardia SET de_guardia = 'S' WHERE medico = 'ALBA';
+  4.6  S2  | 1 row updated.
+  4.6  S2  | SQL> COMMIT;
+  4.6  S2  | Commit complete.
+  6.6  S1  | PL/SQL procedure successfully completed.
+  6.6  S1  | SQL> UPDATE guardia SET de_guardia = 'N' WHERE medico = 'ALBA';
+  6.6  S1  | UPDATE guardia SET de_guardia = 'N' WHERE medico = 'ALBA'
+  6.6  S1  |        *
+  6.6  S1  | ERROR at line 1:
+  6.6  S1  | ORA-08177: can't serialize access for this transaction
+  6.6  S1  | Help: https://docs.oracle.com/error-help/db/ora-08177/
+  6.6  S1  | SQL> ROLLBACK;
+  6.6  S1  | Rollback complete.
