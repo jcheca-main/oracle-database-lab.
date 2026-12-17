@@ -1,0 +1,82 @@
+== EVIDENCIA alumno=E017 hora=2026-12-17T15:54:01Z origen=t8/C15_diagnosticar
+== EVIDENCIA contenedor=f49e437017b9 dbid=1509902213 arranque=2026-12-17T15:52:15 scn=12575779
+
+==================== C15 · diagnosticar · 1) consulta flashback: la tabla tal como era en el SCN anotado (AS OF SCN), leída del undo ====================
+  0.2  DBA | SQL> COLUMN scn NEW_VALUE scn_antes
+  0.2  DBA | SQL> SELECT scn, movimientos FROM u8.l8_c15_marca;
+  0.2  DBA |        SCN MOVIMIENTOS
+  0.2  DBA | ---------- -----------
+  0.2  DBA |   12575493          20
+  0.2  DBA | 1 row selected.
+  0.2  DBA | SQL> SELECT COUNT(*) AS ahora FROM u8.movimiento WHERE id_cuenta = 77;
+  0.2  DBA |      AHORA
+  0.3  DBA | ----------
+  0.3  DBA |          0
+  0.3  DBA | 1 row selected.
+  0.3  DBA | SQL> SELECT COUNT(*) AS antes_del_delete FROM u8.movimiento AS OF SCN &scn_antes WHERE id_cuenta = 77;
+  0.3  DBA | ANTES_DEL_DELETE
+  0.3  DBA | ----------------
+  0.3  DBA |               20
+  0.3  DBA | 1 row selected.
+  0.3  DBA | SQL> SELECT name, value FROM v$parameter WHERE name IN ('undo_retention', 'undo_tablespace') ORDER BY name;
+  0.3  DBA | NAME                         VALUE
+  0.3  DBA | ---------------------------- --------------------
+  0.3  DBA | undo_retention               900
+  0.3  DBA | undo_tablespace              UNDOTBS1
+  0.3  DBA | 2 rows selected.
+
+==================== C15 · diagnosticar · 2) undo temporal: con TEMP_UNDO_ENABLED el undo de una tabla temporal va a TEMP y no genera redo ====================
+  0.5  DBA | SQL> ALTER SESSION SET temp_undo_enabled = FALSE;
+  0.5  DBA | Session altered.
+  0.5  DBA | SQL> COLUMN redo_antes NEW_VALUE r0
+  0.5  DBA | SQL> SELECT m.value AS redo_antes FROM v$mystat m JOIN v$statname n ON n.statistic# = m.statistic# WHERE n.name = 'redo size';
+  0.5  DBA | REDO_ANTES
+  0.5  DBA | ----------
+  0.5  DBA |          0
+  0.5  DBA | 1 row selected.
+  0.5  DBA | SQL> INSERT INTO u8.l8_tmp SELECT level, RPAD('x', 100, 'x') FROM dual CONNECT BY level <= 20000;
+  0.6  DBA | 20000 rows created.
+  0.6  DBA | SQL> SELECT 'FALSE' AS temp_undo, m.value - &r0 AS redo_del_insert FROM v$mystat m JOIN v$statname n ON n.statistic# = m.statistic# WHERE n.name = 'redo size';
+  0.6  DBA | TEMP_ REDO_DEL_INSERT
+  0.6  DBA | ----- ---------------
+  0.6  DBA | FALSE          124776
+  0.6  DBA | 1 row selected.
+  0.6  DBA | SQL> COMMIT;
+  0.6  DBA | Commit complete.
+  0.8  DBA | SQL> ALTER SESSION SET temp_undo_enabled = TRUE;
+  0.8  DBA | Session altered.
+  0.8  DBA | SQL> COLUMN redo_antes NEW_VALUE r0
+  0.8  DBA | SQL> SELECT m.value AS redo_antes FROM v$mystat m JOIN v$statname n ON n.statistic# = m.statistic# WHERE n.name = 'redo size';
+  0.8  DBA | REDO_ANTES
+  0.8  DBA | ----------
+  0.8  DBA |          0
+  0.8  DBA | 1 row selected.
+  0.8  DBA | SQL> INSERT INTO u8.l8_tmp SELECT level, RPAD('x', 100, 'x') FROM dual CONNECT BY level <= 20000;
+  0.9  DBA | 20000 rows created.
+  0.9  DBA | SQL> SELECT 'TRUE' AS temp_undo, m.value - &r0 AS redo_del_insert FROM v$mystat m JOIN v$statname n ON n.statistic# = m.statistic# WHERE n.name = 'redo size';
+  0.9  DBA | TEMP REDO_DEL_INSERT
+  0.9  DBA | ---- ---------------
+  0.9  DBA | TRUE             280
+  0.9  DBA | 1 row selected.
+  0.9  DBA | SQL> COMMIT;
+  0.9  DBA | Commit complete.
+
+==================== C15 · diagnosticar · 3) cambiar el tablespace de undo en caliente: el viejo queda PENDING OFFLINE hasta que acaban sus transacciones ====================
+  1.1  DBA | SQL> CREATE UNDO TABLESPACE undo_l8b DATAFILE 'undo_l8b_01.dbf' SIZE 20M AUTOEXTEND ON NEXT 10M MAXSIZE 200M;
+  1.5  DBA | Tablespace created.
+  1.5  DBA | SQL> ALTER SYSTEM SET undo_tablespace = UNDO_L8B;
+  1.5  DBA | System altered.
+  1.5  DBA | SQL> SELECT name, value FROM v$parameter WHERE name = 'undo_tablespace';
+  1.5  DBA | NAME                         VALUE
+  1.5  DBA | ---------------------------- --------------------
+  1.5  DBA | undo_tablespace              UNDO_L8B
+  1.5  DBA | 1 row selected.
+  1.5  DBA | SQL> SELECT tablespace_name, status, COUNT(*) AS segmentos FROM dba_rollback_segs
+  1.5  DBA |   2  WHERE  tablespace_name IN ('UNDOTBS1', 'UNDO_L8B') GROUP BY tablespace_name, status ORDER BY 1, 2;
+  1.6  DBA | TABLESPACE_N STATUS     SEGMENTOS
+  1.6  DBA | ------------ --------- ----------
+  1.6  DBA | UNDOTBS1     OFFLINE           10
+  1.6  DBA | UNDO_L8B     ONLINE            10
+  1.6  DBA | 2 rows selected.
+  1.6  DBA | SQL> ALTER SYSTEM SET undo_tablespace = UNDOTBS1;
+  1.6  DBA | System altered.
