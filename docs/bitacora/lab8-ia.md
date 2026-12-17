@@ -32,6 +32,6 @@ CÓMO SE RELLENA (léelo y borra este comentario si quieres; el script de evalua
 	No aplica
 ```
 - **Dónde lo usé (parte, script o pregunta):** preparación del Lab 8: extraer e instalar el kit, crear la rama y copiar las plantillas. 
-- **Propósito (para qué lo necesitaba):** 
-- **Qué hace (con mis palabras; línea a línea si es SQL corto):** 
+- **Propósito (para qué lo necesitaba):** Que me ayudase a como empezar con la practica y me fuera guiando durante la practica.
+- **Qué hace (con mis palabras; línea a línea si es SQL corto):** Me iba facilitando algunso comandos cuando me perdia y no sabia como proseguir con la practica.  
 - **Evidencia de ejecución (archivo de docs/bitacora/lab8/evidencia con mi cabecera):** docs/bitacora/lab8/evidencia/casos/20261216T174950Z_00_preparar.txt 

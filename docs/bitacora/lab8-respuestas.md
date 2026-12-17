@@ -81,21 +81,21 @@ CÓMO SE RELLENA
 1. SCN anotado, filas de la cuenta 77 antes del borrado, después y recuperadas con AS OF SCN. ¿Hasta cuándo habrías podido recuperarlas?
 2. Redo generado por la carga en la tabla temporal con TEMP_UNDO_ENABLED = FALSE y = TRUE. Al cambiar UNDO_TABLESPACE, ¿qué estado tenían los segmentos del undo antiguo y del nuevo?
 
-## Parte D · Incidente 1 · INC-8NN
-- **Síntoma (con números):**
-- **Pasos del PB-8 seguidos (herramientas y vistas):**
-- **Causa raíz:**
-- **Arreglo aplicado (órdenes exactas) y por qué ese:**
-- **Verificación (archivo de evidencia con todo OK):**
-- **Prevención (qué evitaría que se repita) y qué precio aceptas:**
+## Parte D · Incidente 1 · INC-803
+- **Síntoma (con números):** baja de cuenta 10117 bloqueada; sesión de cafetería 56,30713 inactiva; baja en espera por enq: TX - row lock contention.
+- **Pasos del PB-8 seguidos (herramientas y vistas):** t8 bloqueos para identificar quién espera y quién bloquea; t8 locks MOVIMIENTO para ver los bloqueos; t8 fk U8 para localizar la clave ajena sin índice.
+- **Causa raíz:** FK FK_MOV_CUENTA, columna MOVIMIENTO.ID_CUENTA, sin índice. La transacción de cafetería mantenía bloqueos sobre MOVIMIENTO.
+- **Arreglo aplicado (órdenes exactas) y por qué ese:** las órdenes que ejecutaste fueron t8 matar 56 y caso8 C03 solucionar. Esta última creó IX_MOV_CUENTA con CREATE INDEX ... ONLINE. Explica que terminar la sesión liberó la espera y el índice corrigió la causa.
+- **Verificación (archivo de evidencia con todo OK):** docs/bitacora/lab8/evidencia/incidentes/20261217T160342Z_INC-803_verificar.txt — las cuatro comprobaciones dieron OK.
+- **Prevención (qué evitaría que se repita) y qué precio aceptas:** incluir un índice en la columna de la FK. El índice consume espacio y añade trabajo a las operaciones de escritura; terminar una sesión bloqueadora también deshace su transacción pendiente. El modo ONLINE permite DML mientras se crea, pero puede esperar a que acaben transacciones que ya estaban abiertas.
 
-## Parte D · Incidente 2 · INC-8NN
-- **Síntoma (con números):**
-- **Pasos del PB-8 seguidos (herramientas y vistas):**
-- **Causa raíz:**
-- **Arreglo aplicado (órdenes exactas) y por qué ese:**
-- **Verificación (archivo de evidencia con todo OK):**
-- **Prevención (qué evitaría que se repita) y qué precio aceptas:**
+## Parte D · Incidente 2 · INC-804
+- **Síntoma (con números):** el informe de cierre podía durar hasta 37 minutos y fallaba con ORA-01555; los lotes de movimientos terminaban.
+- **Pasos del PB-8 seguidos (herramientas y vistas):** t8 undo para revisar tablespace, tamaño, autoextensión y retención; t8 parametros para consultar parámetros; V$UNDOSTAT para contrastar duración de consultas y errores.
+- **Causa raíz:** la PDB usaba UNDO_L8, de 10 MB, sin autoextensión y con UNDO_RETENTION=300 segundos. El informe duraba mucho más y el espacio insuficiente permitía reutilizar el undo que necesitaba.
+- **Arreglo aplicado (órdenes exactas) y por qué ese:** la copia ajustada del solucionador de C05 redimensionó UNDO_L8 a 200 MB, activó la autoextensión con máximo de 2 GB y fijó UNDO_RETENTION=2400 segundos. Explica por qué esos valores cubren los 37 minutos del informe.
+- **Verificación (archivo de evidencia con todo OK):** docs/bitacora/lab8/evidencia/incidentes/20261217T160921Z_INC-804_verificar.txt — las cuatro comprobaciones dieron OK, incluido el informe de 200 000 filas con los lotes en marcha.
+- **Prevención (qué evitaría que se repita) y qué precio aceptas:** dimensionar el undo según la duración de las consultas y la carga de escritura. Más espacio de disco y posible crecimiento del tablespace; mantener undo durante más tiempo puede aumentar su consumo.
 
 ## Parte E · Reflexión
 1. De los once casos ★, ¿cuál se parece más a algo que hayas visto en una aplicación real o en tus prácticas? ¿Qué harías distinto ahora?
