@@ -1,0 +1,44 @@
+######## Verificación final del Laboratorio 8 · alumno E017 · 2026-12-17 17:51
+== Parte A · Punto de partida ==
+  [OK]    ESTUDIANTE=E017 en config/.env
+  [OK]    CDB abierta (READWRITE)
+  [OK]    FREEPDB1 abierta (READWRITE)
+  [OK]    kit: scripts/t8/caso.sh
+  [OK]    kit: scripts/t8/t8.sh
+  [OK]    kit: scripts/t8/incidente.sh
+  [OK]    kit: scripts/t8/instalar.sh
+  [OK]    kit: scripts/t8/casos.tsv
+  [OK]    kit: scripts/t8/playbooks/PB-8_concurrencia-y-undo.md
+  [OK]    banco U8 del Lab 8 (L8_STOCK y L8_INC_REGISTRO) (2)
+  [OK]    etiqueta lab7-final (punto de partida del Lab 8)
+== Partes B y C · Los 11 casos ★ (seis fases cada uno y validar sin FALLO) ==
+  [OK]    C01: seis fases y validación correcta (4 OK)
+  [OK]    C02: seis fases y validación correcta (5 OK)
+  [OK]    C03: seis fases y validación correcta (3 OK)
+  [OK]    C04: seis fases y validación correcta (3 OK)
+  [OK]    C05: seis fases y validación correcta (3 OK)
+  [OK]    C06: seis fases y validación correcta (2 OK)
+  [OK]    C09: seis fases y validación correcta (2 OK)
+  [OK]    C12: seis fases y validación correcta (4 OK)
+  [OK]    C13: seis fases y validación correcta (5 OK)
+  [OK]    C14: seis fases y validación correcta (4 OK)
+  [OK]    C15: seis fases y validación correcta (3 OK)
+== Parte D · Tus dos incidentes ==
+  [OK]    INC-803: roto y arreglado (4 OK, 20261217T160342Z_INC-803_verificar.txt)
+  [OK]    INC-804: roto y arreglado (4 OK, 20261217T160921Z_INC-804_verificar.txt)
+  [OK]    sesiones de U8 esperando un bloqueo ahora mismo (0)
+  [OK]    objetos inválidos en U8 (0)
+== Parte E · Respuestas, Git y uso de IA ==
+  [OK]    respuestas en docs/bitacora/lab8-respuestas.md
+  [OK]    config/.env fuera de Git
+  [OK]    scripts/t8/salidas fuera de Git
+  [OK]    ningún archivo de la base ni traza en Git
+  [OK]    código de alumno E017 en config/.env
+  [OK]    docs/bitacora/lab8-ia.md con 1 entrada(s) declarada(s)
+  [OK]    primera línea: «He leído la política de uso de IA de la asignatura.»
+  [OK]    ningún archivo de agente de IA (.claude/, CLAUDE.md, AGENTS.md, .cursor/…)
+  [OK]    ningún commit con firma o coautor de IA (lab7-final..HEAD)
+  [OK]    respuestas sin marcas de texto generado
+  [OK]    74 evidencias con tu cabecera (E017) y una sola base de datos
+
+RESULTADO: TODO OK. Lab 8 listo para entregar.

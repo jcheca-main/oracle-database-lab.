@@ -1,0 +1,9 @@
+== EVIDENCIA alumno=E017 hora=2026-12-17T15:49:51Z origen=t8/C06_validar
+== EVIDENCIA contenedor=f49e437017b9 dbid=1509902213 arranque=2026-12-17T14:54:23 scn=11573360
+
+==================== C06 · validar · la carga masiva otra vez ====================
+  2.3  APP | 200000 rows updated.
+  2.4  APP |       5651       44.1
+OK    la carga de 200000 filas cabe en el undo
+   undo usado por la carga: 44.1 MB
+OK    el undo de la PDB puede crecer (AUTOEXTENSIBLE) (1)

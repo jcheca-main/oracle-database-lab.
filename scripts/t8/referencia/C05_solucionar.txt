@@ -1,0 +1,25 @@
+
+==================== C05 · solucionar · espacio y retención para el undo ====================
+  0.2  DBA | SQL> DECLARE v VARCHAR2(400);
+  0.2  DBA |   2  BEGIN
+  0.2  DBA |   3    FOR f IN (SELECT file_name FROM dba_data_files WHERE tablespace_name = 'UNDO_L8') LOOP
+  0.2  DBA |   4      v := 'ALTER DATABASE DATAFILE ''' || f.file_name || ''' RESIZE 200M';
+  0.2  DBA |   5      EXECUTE IMMEDIATE v; DBMS_OUTPUT.PUT_LINE(v);
+  0.2  DBA |   6      v := 'ALTER DATABASE DATAFILE ''' || f.file_name || ''' AUTOEXTEND ON NEXT 50M MAXSIZE 2G';
+  0.2  DBA |   7      EXECUTE IMMEDIATE v; DBMS_OUTPUT.PUT_LINE(v);
+  0.2  DBA |   8    END LOOP;
+  0.2  DBA |   9  END;
+  0.2  DBA |  10  /
+  0.5  DBA | PL/SQL procedure successfully completed.
+  0.5  DBA | SQL> ALTER SYSTEM SET undo_retention = 1800;
+  0.5  DBA | System altered.
+  0.5  DBA | SQL> SELECT tablespace_name, ROUND(bytes / 1048576) AS mb, autoextensible FROM dba_data_files WHERE tablespace_name = 'UNDO_L8';
+  0.5  DBA | TABLESPACE_N         MB AUT
+  0.5  DBA | ------------ ---------- ---
+  0.5  DBA | UNDO_L8             200 YES
+  0.5  DBA | 1 row selected.
+  0.5  DBA | SQL> SELECT name, value FROM v$parameter WHERE name = 'undo_retention';
+  0.5  DBA | NAME                         VALUE
+  0.6  DBA | ---------------------------- --------------------
+  0.6  DBA | undo_retention               1800
+  0.6  DBA | 1 row selected.

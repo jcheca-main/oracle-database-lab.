@@ -1,0 +1,11 @@
+
+==================== C14 · solucionar · el informe de cuadre corregido (informe_cuadre.sql) empieza con SET TRANSACTION READ ONLY ====================
+-- informe_cuadre.sql · Auditoría: dos sumas en la MISMA foto (READ ONLY = consistencia de transacción, sin bloqueos)
+SET TRANSACTION READ ONLY;
+VARIABLE t1 NUMBER
+EXEC SELECT SUM(saldo) INTO :t1 FROM cuenta
+EXEC DBMS_SESSION.SLEEP(3)
+SELECT 'DIFERENCIA=' || (SUM(saldo) - :t1) AS cuadre FROM cuenta;
+COMMIT;
+  0.0       -- SERIALIZABLE también daría la misma foto, pero READ ONLY deja claro que el informe no escribe (ORA-01456 si lo intenta)
+  0.0       -- El COMMIT final cierra la transacción de solo lectura; la siguiente sentencia ya vería los datos nuevos

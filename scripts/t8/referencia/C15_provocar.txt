@@ -1,0 +1,55 @@
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> BEGIN EXECUTE IMMEDIATE 'DROP TABLE u8.l8_c15_marca PURGE'; EXCEPTION WHEN OTHERS THEN NULL; END;
+  2  /
+
+PL/SQL procedure successfully completed.
+
+SYS@FREE> BEGIN EXECUTE IMMEDIATE 'DROP TABLE u8.l8_tmp PURGE'; EXCEPTION WHEN OTHERS THEN NULL; END;
+  2  /
+
+PL/SQL procedure successfully completed.
+
+SYS@FREE> CREATE TABLE u8.l8_c15_marca (scn NUMBER, movimientos NUMBER, anotado DATE DEFAULT SYSDATE);
+
+Table created.
+
+SYS@FREE> INSERT INTO u8.l8_c15_marca (scn, movimientos)
+  2    SELECT current_scn, (SELECT COUNT(*) FROM u8.movimiento WHERE id_cuenta = 77) FROM v$database;
+
+1 row created.
+
+SYS@FREE> COMMIT;
+
+Commit complete.
+
+SYS@FREE> -- tabla temporal global para la parte de undo temporal (C15 diagnosticar)
+SYS@FREE> CREATE GLOBAL TEMPORARY TABLE u8.l8_tmp (id NUMBER, dato VARCHAR2(100)) ON COMMIT PRESERVE ROWS;
+
+Table created.
+
+SYS@FREE> EXEC DBMS_SESSION.SLEEP(2)
+
+PL/SQL procedure successfully completed.
+
+SYS@FREE> -- el error del operador
+SYS@FREE> DELETE FROM u8.movimiento WHERE id_cuenta = 77;
+
+20 rows deleted.
+
+SYS@FREE> COMMIT;
+
+Commit complete.
+
+SYS@FREE> SELECT scn, movimientos FROM u8.l8_c15_marca;
+
+       SCN MOVIMIENTOS
+---------- -----------
+  14482641          20
+
+1 row selected.
+
+SYS@FREE> Disconnected from Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free

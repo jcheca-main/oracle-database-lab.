@@ -1,0 +1,10 @@
+== EVIDENCIA alumno=E017 hora=2026-12-17T15:48:31Z origen=t8/C05_validar
+== EVIDENCIA contenedor=f49e437017b9 dbid=1509902213 arranque=2026-12-17T14:54:23 scn=11571790
+
+==================== C05 · validar · el informe y los lotes, otra vez ====================
+  0.3  R   |   6    DBMS_OUTPUT.PUT_LINE('INFORME OK: ' || n || ' filas leídas');
+  0.3  R   |   7  EXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('INFORME FALLIDO tras ' || n || ' filas'); RAISE;
+ 23.2  R   | INFORME OK: 200000 filas leídas
+OK    el informe termina sin ORA-01555
+OK    UNDO_RETENTION = 1800 s (más que el informe más largo)
+OK    el undo de la PDB puede crecer (AUTOEXTENSIBLE) (1)

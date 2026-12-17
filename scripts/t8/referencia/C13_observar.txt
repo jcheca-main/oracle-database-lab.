@@ -1,0 +1,32 @@
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> SET ECHO OFF
+
+ ID_CUENTA      SALDO
+---------- ----------
+       501        900
+       502       1100
+       503          0
+
+3 rows selected.
+
+   ID_PAGO  ID_CUENTA    IMPORTE ESTADO
+---------- ---------- ---------- ----------
+         7        503          2 COMISION
+
+1 row selected.
+
+== Variante de examen: «Tras UPDATE A; SAVEPOINT s; UPDATE B; ROLLBACK TO s; COMMIT; ¿qué queda?»
+Solo A. ROLLBACK TO deshace lo posterior al savepoint y la transacción sigue abierta hasta el COMMIT.
+ROLLBACK (sin TO) deshace TODO y borra todos los savepoints; un DDL hace COMMIT y también los borra.
+
+== Lo que debes retener
+1. ROLLBACK TO SAVEPOINT suelta los bloqueos tomados después del savepoint, pero quien ya esperaba esas
+filas sigue esperando a que la transacción termine; una sesión nueva sí puede tomarlas.
+2. Modos de LOCK TABLE: RS(2) ROW SHARE, RX(3) ROW EXCLUSIVE (lo que pone un DML), S(4) SHARE,
+SRX(5) SHARE ROW EXCLUSIVE y X(6) EXCLUSIVE. RX convive con RS y RX; choca con S, SRX y X.
+3. Un error dentro de un procedimiento no deshace nada por sí solo: lo decide el manejador (aquí, ROLLBACK TO).
+SYS@FREE> Disconnected from Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free

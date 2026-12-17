@@ -1,0 +1,48 @@
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> -- 1) el tablespace de undo de la PDB: tamaño fijo
+SYS@FREE> SELECT tablespace_name, ROUND(bytes / 1048576) AS mb, autoextensible FROM dba_data_files
+  2  WHERE  tablespace_name = (SELECT UPPER(value) FROM v$parameter WHERE name = 'undo_tablespace');
+
+TABLESPACE_N         MB AUT
+------------ ---------- ---
+UNDO_L8              10 NO
+
+1 row selected.
+
+SYS@FREE> -- 2) en qué estado está ese espacio (UNEXPIRED: undo confirmado que la retención aún quiere conservar)
+SYS@FREE> SELECT status, ROUND(SUM(bytes) / 1048576, 1) AS mb FROM dba_undo_extents
+  2  WHERE  tablespace_name = (SELECT UPPER(value) FROM v$parameter WHERE name = 'undo_tablespace') GROUP BY status ORDER BY 1;
+
+STATUS            MB
+--------- ----------
+EXPIRED           .6
+UNEXPIRED        8.4
+
+2 rows selected.
+
+SYS@FREE> -- 3) V$UNDOSTAT lo cuenta en NOSPACEERRCNT (y no en SSOLDERRCNT, que es el ORA-01555 del lector)
+SYS@FREE> SELECT TO_CHAR(begin_time, 'HH24:MI') AS desde, undoblks, ssolderrcnt AS ora_01555, nospaceerrcnt AS sin_espacio
+  2  FROM   v$undostat WHERE begin_time > SYSDATE - 1/24 ORDER BY begin_time DESC FETCH FIRST 2 ROWS ONLY;
+
+DESDE   UNDOBLKS  ORA_01555 SIN_ESPACIO
+----- ---------- ---------- -----------
+01:31      11611          1           1
+01:21      26685          2           1
+
+2 rows selected.
+
+SYS@FREE> -- 4) ¿la retención está garantizada? (con GUARANTEE el undo UNEXPIRED nunca se reutiliza: más ORA-30036)
+SYS@FREE> SELECT tablespace_name, retention FROM dba_tablespaces WHERE contents = 'UNDO' ORDER BY 1;
+
+TABLESPACE_N RETENTION
+------------ -----------
+UNDOTBS1     NOGUARANTEE
+UNDO_L8      NOGUARANTEE
+
+2 rows selected.
+
+SYS@FREE> Disconnected from Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free

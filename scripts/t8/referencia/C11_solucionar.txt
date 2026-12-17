@@ -1,0 +1,26 @@
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> ALTER TABLE u8.l8_stock MODIFY (unidades RESERVABLE);
+
+Table altered.
+
+SYS@FREE> SELECT column_name, reservable_column FROM dba_tab_cols WHERE owner = 'U8' AND table_name = 'L8_STOCK' AND column_name = 'UNIDADES';
+
+COLUMN_NAME      RES
+---------------- ---
+UNIDADES         YES
+
+1 row selected.
+
+SYS@FREE> SELECT table_name AS diario_de_reservas FROM dba_tables WHERE owner = 'U8' AND table_name LIKE 'SYS_RESERVJRNL%';
+
+DIARIO_DE_RESERVAS
+--------------------------------------------------------------------------------------------------------------------------------
+SYS_RESERVJRNL_73891
+
+1 row selected.
+
+SYS@FREE> Disconnected from Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free

@@ -1,0 +1,9 @@
+
+==================== C11 · validar · tres taquillas a la vez con la columna RESERVABLE ====================
+  0.4  V1  | Elapsed: 00:00:00.06
+  0.9  V2  | Elapsed: 00:00:00.01
+  1.4  V3  | Elapsed: 00:00:00.00
+OK    taquillas que han esperado 1 s o más en su UPDATE (0)
+OK    esperas por bloqueo de fila durante la venta (0)
+OK    unidades tras vender 3 x 10 (70)
+OK    vender 80 con 70 disponibles falla al instante (ORA-02290): nunca se vende de más

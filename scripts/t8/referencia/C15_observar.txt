@@ -1,0 +1,33 @@
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> SET ECHO OFF
+
+MOVIMIENTOS_77
+--------------
+            20
+
+1 row selected.
+
+NAME                         VALUE
+---------------------------- --------------------
+temp_undo_enabled            FALSE
+undo_retention               900
+undo_tablespace              UNDOTBS1
+
+3 rows selected.
+
+== Variante de examen: «Un usuario borró filas y confirmó hace 10 minutos. ¿Cómo las recupera sin restaurar?»
+Con una consulta flashback (SELECT ... AS OF TIMESTAMP o AS OF SCN), que lee las versiones anteriores
+del undo. Funciona mientras el undo exista: lo decide UNDO_RETENTION (y GUARANTEE, si se activa).
+
+== Lo que debes retener
+1. Flashback Query, Flashback Version Query y FLASHBACK TABLE (necesita ROW MOVEMENT) usan el undo; si ya
+no está, ORA-01555. FLASHBACK DATABASE no: usa los flashback logs (Tema 9).
+2. TEMP_UNDO_ENABLED = TRUE: el undo de las tablas temporales va a TEMP y casi no genera redo
+(V$TEMPUNDOSTAT); se fija antes de usar la tabla temporal en la sesión.
+3. ALTER SYSTEM SET UNDO_TABLESPACE cambia el undo en caliente; el viejo queda PENDING OFFLINE hasta
+que terminan sus transacciones y solo entonces se puede borrar. Solo un undo activo por instancia o PDB.
+SYS@FREE> Disconnected from Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free

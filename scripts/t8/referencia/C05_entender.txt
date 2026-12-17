@@ -1,0 +1,33 @@
+
+==================== C05 · entender · el informe de cierre y los lotes, a la vez ====================
+  0.2  R   | SQL> SET TIMING ON
+  0.2  R   | SQL> DECLARE CURSOR c IS SELECT id_mov, importe FROM movimiento; v NUMBER; w NUMBER; n NUMBER := 0;
+  0.2  R   |   2  BEGIN
+  0.2  R   |   3    DBMS_APPLICATION_INFO.SET_MODULE('L8-C05', 'informe cierre');
+  0.2  R   |   4    OPEN c; FETCH c INTO v, w; n := 1; DBMS_SESSION.SLEEP(20);
+  0.2  R   |   5    LOOP FETCH c INTO v, w; EXIT WHEN c%NOTFOUND; n := n + 1; END LOOP; CLOSE c;
+  0.2  R   |   6    DBMS_OUTPUT.PUT_LINE('INFORME OK: ' || n || ' filas leídas');
+  0.2  R   |   7  EXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('INFORME FALLIDO tras ' || n || ' filas'); RAISE;
+  0.2  R   |   8  END;
+  0.2  R   |   9  /
+  2.3  W   | SQL> SET TIMING ON
+  2.3  W   | SQL> BEGIN
+  2.3  W   |   2    DBMS_APPLICATION_INFO.SET_MODULE('L8-C05', 'lotes');
+  2.3  W   |   3    FOR i IN 0 .. 199 LOOP
+  2.3  W   |   4      UPDATE movimiento SET relleno = REVERSE(relleno) WHERE id_mov BETWEEN i * 1000 + 1 AND (i + 1) * 1000;
+  2.3  W   |   5      COMMIT;
+  2.3  W   |   6    END LOOP;
+  2.3  W   |   7  END;
+  2.3  W   |   8  /
+  3.7  W   | PL/SQL procedure successfully completed.
+  3.7  W   | Elapsed: 00:00:01.41
+ 20.2  R   | INFORME FALLIDO tras 1 filas
+ 20.2  R   | DECLARE CURSOR c IS SELECT id_mov, importe FROM movimiento; v NUMBER; w NUMBER; n NUMBER := 0;
+ 20.2  R   | *
+ 20.3  R   | ERROR at line 1:
+ 20.3  R   | ORA-01555: snapshot too old: rollback segment number 14 with name "_SYSSMU14_912959506$" too small
+ 20.3  R   | ORA-06512: at line 7
+ 20.3  R   | ORA-06512: at line 5
+ 20.3  R   | Help: https://docs.oracle.com/error-help/db/ora-01555/
+ 20.3  R   | Elapsed: 00:00:20.02
+ 20.3       -- El informe lee una foto CONSISTENTE (el SCN de apertura del cursor); para reconstruirla necesita el undo de los lotes

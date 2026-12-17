@@ -1,0 +1,25 @@
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> SET ECHO OFF
+== Qué ha cambiado
+
+HORA     PASO         RESULTADO
+-------- ------------ --------------------
+01:33:03 L1 201->202  OK
+01:33:05 L2 202->201  OK
+
+2 rows selected.
+
+== Variante de examen (1Z0-182): «Dos sesiones se bloquean mutuamente. ¿Qué hace Oracle?»
+Detecta el ciclo en unos segundos, elige UNA víctima y deshace solo SU SENTENCIA (ORA-00060).
+La transacción de la víctima sigue abierta con lo anterior: la aplicación debe hacer ROLLBACK (o COMMIT).
+Lo registra en el alert log con el fichero de traza (Deadlock graph). No es un fallo de Oracle: es del diseño.
+
+== Lo que debes retener
+1. Interbloqueo = ciclo de esperas. Oracle no lo evita: lo rompe.
+2. La cura es de diseño: todos los procesos bloquean los recursos en el MISMO orden.
+3. Otras causas típicas: FK sin índice (C03) y bitmaps en tablas con DML concurrente.
+SYS@FREE> Disconnected from Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free

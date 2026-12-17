@@ -1,0 +1,20 @@
+
+==================== C14 · entender · el informe suma dos veces; en medio, un ingreso de 500 € se confirma ====================
+  0.4  R   | SQL> 
+  0.4  R   | SQL> VARIABLE t1 NUMBER
+  0.4  R   | SQL> EXEC SELECT SUM(saldo) INTO :t1 FROM cuenta
+  0.4  R   | PL/SQL procedure successfully completed.
+  0.4  R   | SQL> EXEC DBMS_SESSION.SLEEP(3)
+  1.5  W   | SQL> UPDATE cuenta SET saldo = saldo + 500 WHERE id_cuenta = 1;
+  1.5  W   | 1 row updated.
+  1.5  W   | SQL> COMMIT;
+  1.5  W   | Commit complete.
+  3.4  R   | PL/SQL procedure successfully completed.
+  3.4  R   | SQL> SELECT 'DIFERENCIA=' || (SUM(saldo) - :t1) AS cuadre FROM cuenta;
+  3.5  R   | CUADRE
+  3.5  R   | ---------------------------------------------------
+  3.5  R   | DIFERENCIA=500
+  3.5  R   | 1 row selected.
+  3.5  R   | SQL> COMMIT;
+  3.5  R   | Commit complete.
+  3.5       -- READ COMMITTED: cada SELECT ve lo confirmado al EMPEZAR esa sentencia. La segunda suma ve el ingreso: no cuadra

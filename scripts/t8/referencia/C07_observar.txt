@@ -1,0 +1,20 @@
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> SET ECHO OFF
+== Variante de examen (1Z0-071 / 1Z0-183): «¿Cuántas filas devuelve ... WHERE x NOT IN (SELECT y ...) si y tiene un NULL?»
+Ninguna. Con IN, el NULL no molesta (x = NULL es UNKNOWN, pero basta un TRUE); con NOT IN lo anula todo.
+«<>» tampoco devuelve las filas con NULL en x: hay que añadir OR x IS NULL si deben entrar.
+
+== Lo que debes retener
+1. Un resultado falso SIN error es peor que un error: revisa el significado, no solo el plan.
+2. NOT EXISTS (o NOT IN sobre una columna NOT NULL) y una decisión explícita sobre los NULL.
+3. Es el incidente INC-808 del banco de incidentes.
+
+View dropped.
+
+Table dropped.
+
+SYS@FREE> Disconnected from Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free

@@ -1,0 +1,9 @@
+# id	grupo	título (lo que dice el ticket)	casos que lo preparan	sección
+INC-801	A	Las transferencias de una cuenta se quedan colgadas desde media mañana	C01	8.3.2 · 8.4.3
+INC-802	A	El lote nocturno de transferencias falla con ORA-00060	C02	8.3.2
+INC-803	A	La baja de una cuenta «se queda pensando» y no termina	C03	8.3.1 · 8.3.2
+INC-806	A	Los ingresos simultáneos en una cuenta no cuadran	C04	8.3.3 · 8.4.1
+INC-807	A	El script de mantenimiento del sábado falla con ORA-00054	C09	8.3.2
+INC-804	B	El informe de cierre falla con ORA-01555	C05	8.5.3
+INC-805	B	La carga masiva falla con ORA-30036	C06	8.5.3
+INC-808	B	La campaña de marketing sale vacía	C07	8.1.1

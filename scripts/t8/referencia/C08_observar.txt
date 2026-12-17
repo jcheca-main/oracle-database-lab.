@@ -1,0 +1,20 @@
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> SET ECHO OFF
+== Variante de examen (1Z0-182): «Una transacción hace INSERT, UPDATE (falla) y ROLLBACK. ¿Qué queda?»
+Nada. Pero si en lugar de ROLLBACK hace COMMIT, queda el INSERT: el fallo deshizo solo SU sentencia.
+«UPDATE ...; CREATE TABLE ...; ROLLBACK;» deja el UPDATE confirmado: el DDL confirmó antes.
+
+== Lo que debes retener
+1. Atomicidad de sentencia: una sentencia que falla se deshace sola; la transacción sigue viva.
+2. La atomicidad de la unidad de negocio es responsabilidad del código: ROLLBACK y RAISE.
+3. WHEN OTHERS THEN NULL (o COMMIT) es el error más caro de PL/SQL.
+
+2 rows updated.
+
+Commit complete.
+
+SYS@FREE> Disconnected from Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free

@@ -1,0 +1,11 @@
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> SET ECHO OFF HEADING OFF FEEDBACK OFF
+
+OK    PAGO_PENDIENTE.ESTADO es VARCHAR2(12) (se espera 12)
+
+OK    sesiones con PAGO_PENDIENTE bloqueada: 0
+SYS@FREE> Disconnected from Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free

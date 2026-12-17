@@ -1,0 +1,16 @@
+# id	sección	estrella	carpeta	título	minutos	aviso
+C01	8.3	★	C01_sesion-bloqueadora	La transferencia de Ana no termina: una sesión abandonada bloquea la cuenta	20
+C02	8.3	★	C02_interbloqueo	El lote nocturno falla con ORA-00060 (interbloqueo)	20
+C03	8.3	★	C03_fk-sin-indice	Dar de baja una cuenta sin movimientos «se queda pensando» (FK sin índice)	20
+C04	8.3	★	C04_actualizacion-perdida	Tres ingresos de 100 y el saldo solo sube 100 (actualización perdida)	20
+C05	8.5	★	C05_ora01555	El informe de cierre falla con ORA-01555 (snapshot too old)	25	entender y validar tardan unos 30 s
+C06	8.5	★	C06_ora30036	La carga masiva falla con ORA-30036 (sin espacio de undo)	15
+C07	8.1	-	C07_not-in-null	La campaña sale vacía: NOT IN con un NULL	10
+C08	8.2	-	C08_atomicidad	Una transferencia a medias: atomicidad de sentencia y COMMIT implícito del DDL	10
+C09	8.3	★	C09_ora00054	El cambio de esquema falla con ORA-00054: NOWAIT, SKIP LOCKED y DDL_LOCK_TIMEOUT	10
+C10	8.4	-	C10_write-skew	Nadie de guardia: write skew, SERIALIZABLE y ORA-08177	10
+C11	8.4	-	C11_reservable	Venta de entradas sin colas: columnas RESERVABLE y transacciones prioritarias (26ai)	10
+C12	8.5	★	C12_recuperacion-instancia	La base se cae con SHUTDOWN ABORT: recuperación de la instancia	10	REINICIA la instancia (unos 2 min)
+C13	8.2	★	C13_savepoint	El pago se pierde por una comisión: SAVEPOINT, ROLLBACK TO y modos de LOCK TABLE	15
+C14	8.3	★	C14_lectura-consistente	El cuadre de Auditoría no cuadra: READ COMMITTED frente a READ ONLY y SERIALIZABLE	10
+C15	8.5	★	C15_flashback-undo	Borrado por error: consulta flashback, undo temporal y cambio de tablespace de undo	10

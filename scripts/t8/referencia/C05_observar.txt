@@ -1,0 +1,22 @@
+
+==================== C05 · observar ====================
+  0.2  DBA | SQL> SELECT TO_CHAR(begin_time, 'HH24:MI') AS desde, undoblks, maxquerylen, tuned_undoretention AS retencion_ajustada, ssolderrcnt AS ora_01555
+  0.2  DBA |   2  FROM v$undostat WHERE begin_time > SYSDATE - 1/24 ORDER BY begin_time DESC FETCH FIRST 2 ROWS ONLY;
+  0.2  DBA | DESDE   UNDOBLKS MAXQUERYLEN RETENCION_AJUSTADA  ORA_01555
+  0.2  DBA | ----- ---------- ----------- ------------------ ----------
+  0.3  DBA | 01:31      10606           0                900          1
+  0.3  DBA | 01:21      26685           0                900          2
+  0.3  DBA | 2 rows selected.
+
+== Variante de examen (1Z0-182 · Managing Undo): «Un informe de 40 min falla con ORA-01555; UNDO_RETENTION = 900
+   y el fichero de undo es de tamaño fijo. ¿Qué haces?»
+   Retención por encima de 2400 s Y espacio para cumplirla (autoextensión o un fichero mayor). Con un fichero fijo,
+   la retención es un objetivo que Oracle NO garantiza salvo con ALTER TABLESPACE ... RETENTION GUARANTEE
+   (que entonces puede provocar ORA-30036 a los que escriben: C06).
+
+== Lo que debes retener
+   1. ORA-01555 lo recibe el LECTOR: su foto consistente necesita un undo confirmado que ya se reutilizó.
+   2. Confirmar más a menudo sobre la tabla que otro está leyendo lo EMPEORA (libera antes el undo).
+   3. Evidencias: V$UNDOSTAT (SSOLDERRCNT, MAXQUERYLEN, TUNED_UNDORETENTION) y el alert log.
+  0.3       -- En el aula se vuelve a UNDOTBS1 y se borra UNDO_L8 (C06 crea el suyo)
+undo_tablespace = UNDOTBS1

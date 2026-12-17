@@ -1,0 +1,8 @@
+
+==================== C06 · provocar · un undo pequeño y fijo ====================
+  0.4  DBA | SQL> SELECT tablespace_name, ROUND(bytes / 1048576) AS mb, autoextensible FROM dba_data_files WHERE tablespace_name = 'UNDO_L8';
+  0.4  DBA | TABLESPACE_N         MB AUT
+  0.4  DBA | ------------ ---------- ---
+  0.4  DBA | UNDO_L8              10 NO
+  0.4  DBA | 1 row selected.
+  0.4       -- Siguiente fase: caso8 C06 entender

@@ -1,0 +1,22 @@
+== EVIDENCIA alumno=E017 hora=2026-12-17T15:06:31Z origen=t8/C02_solucionar
+== EVIDENCIA contenedor=f49e437017b9 dbid=1509902213 arranque=2026-12-17T14:54:23 scn=11564464
+
+==================== C02 · solucionar · el mismo orden de bloqueo para todos ====================
+  2.4  DBA | SQL> CREATE OR REPLACE PROCEDURE u8.l8_transferir (p_origen NUMBER, p_destino NUMBER, p_importe NUMBER) AS
+  2.4  DBA |   2    CURSOR c IS SELECT id_cuenta FROM u8.cuenta
+  2.4  DBA |   3                WHERE id_cuenta IN (p_origen, p_destino) ORDER BY id_cuenta FOR UPDATE;   -- orden fijo: menor id primero
+  2.4  DBA |   4  BEGIN
+  2.4  DBA |   5    FOR r IN c LOOP NULL; END LOOP;                                                -- las dos filas, en orden
+  2.4  DBA |   6    UPDATE u8.cuenta SET saldo = saldo - p_importe WHERE id_cuenta = p_origen;
+  2.4  DBA |   7    DBMS_SESSION.SLEEP(2);
+  2.4  DBA |   8    UPDATE u8.cuenta SET saldo = saldo + p_importe WHERE id_cuenta = p_destino;
+  2.4  DBA |   9  END;
+  2.4  DBA |  10  /
+  2.5  DBA | Procedure created.
+  2.6  DBA | SQL> SHOW ERRORS
+  2.6  DBA | No errors.
+  2.6  DBA | SQL> UPDATE u8.cuenta SET saldo = 1000 WHERE id_cuenta IN (201, 202);
+  2.6  DBA | 2 rows updated.
+  2.6  DBA | SQL> COMMIT;
+  2.6  DBA | Commit complete.
+  2.6       -- Las transferencias que falló el lote se repiten en validar

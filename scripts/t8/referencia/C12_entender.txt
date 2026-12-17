@@ -1,0 +1,6 @@
+
+==================== C12 · entender · la aplicación y el DBA, con la instancia caída ====================
+  0.0       -- La aplicación intenta conectarse por el listener (servicio freepdb1):
+  0.1  APP | ORA-12514: Cannot connect to database. Service freepdb1 is not registered with
+  0.1       -- El DBA, dentro del contenedor (el contenedor funciona; la instancia, no):
+  0.2  DBA | ORA-01034: The Oracle instance is not available for use. Start the instance.

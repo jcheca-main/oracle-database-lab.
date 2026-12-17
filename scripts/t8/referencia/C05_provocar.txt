@@ -1,0 +1,15 @@
+
+==================== C05 · provocar · un undo pequeño y fijo ====================
+  0.4  DBA | SQL> SELECT name, value FROM v$parameter WHERE name IN ('undo_tablespace', 'undo_retention', 'undo_management') ORDER BY name;
+  0.4  DBA | NAME                         VALUE
+  0.4  DBA | ---------------------------- --------------------
+  0.4  DBA | undo_management              AUTO
+  0.4  DBA | undo_retention               900
+  0.4  DBA | undo_tablespace              UNDO_L8
+  0.4  DBA | 3 rows selected.
+  0.4  DBA | SQL> SELECT tablespace_name, ROUND(bytes / 1048576) AS mb, autoextensible FROM dba_data_files WHERE tablespace_name = 'UNDO_L8';
+  0.4  DBA | TABLESPACE_N         MB AUT
+  0.4  DBA | ------------ ---------- ---
+  0.5  DBA | UNDO_L8              10 NO
+  0.5  DBA | 1 row selected.
+  0.5       -- Siguiente fase: caso8 C05 entender (tarda unos 30 s)

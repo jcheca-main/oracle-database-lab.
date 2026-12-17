@@ -1,0 +1,64 @@
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> COLUMN message_text FORMAT A100
+SYS@FREE> COLUMN file_name FORMAT A50
+SYS@FREE> -- 1) la configuración: qué undo usa la PDB, con qué retención y de qué tamaño
+SYS@FREE> SELECT name, value FROM v$parameter WHERE name IN ('undo_tablespace', 'undo_retention') ORDER BY name;
+
+NAME                         VALUE
+---------------------------- --------------------
+undo_retention               900
+undo_tablespace              UNDO_L8
+
+2 rows selected.
+
+SYS@FREE> SELECT tablespace_name, ROUND(bytes / 1048576) AS mb, autoextensible, ROUND(maxbytes / 1048576) AS max_mb
+  2  FROM   dba_data_files WHERE tablespace_name = (SELECT UPPER(value) FROM v$parameter WHERE name = 'undo_tablespace');
+
+TABLESPACE_N         MB AUT     MAX_MB
+------------ ---------- --- ----------
+UNDO_L8              10 NO           0
+
+1 row selected.
+
+SYS@FREE> -- 2) V$UNDOSTAT (franjas de 10 min): bloques de undo, consulta más larga (s), retención ajustada y errores
+SYS@FREE> SELECT TO_CHAR(begin_time, 'HH24:MI') AS desde, TO_CHAR(end_time, 'HH24:MI') AS hasta, undoblks, maxquerylen,
+  2         tuned_undoretention AS retencion_ajustada, ssolderrcnt AS ora_01555, nospaceerrcnt AS sin_espacio
+  3  FROM   v$undostat WHERE begin_time > SYSDATE - 1/24 ORDER BY begin_time DESC FETCH FIRST 3 ROWS ONLY;
+
+DESDE HASTA   UNDOBLKS MAXQUERYLEN RETENCION_AJUSTADA  ORA_01555 SIN_ESPACIO
+----- ----- ---------- ----------- ------------------ ---------- -----------
+01:31 01:34       6046           0                900          1           0
+01:21 01:31      26685           0                900          2           1
+
+2 rows selected.
+
+SYS@FREE> -- 3) el undo, por estado: ACTIVE (transacciones vivas), UNEXPIRED (dentro de la retención), EXPIRED (reutilizable)
+SYS@FREE> SELECT status, ROUND(SUM(bytes) / 1048576, 1) AS mb FROM dba_undo_extents
+  2  WHERE  tablespace_name = (SELECT UPPER(value) FROM v$parameter WHERE name = 'undo_tablespace') GROUP BY status ORDER BY 1;
+
+STATUS            MB
+--------- ----------
+UNEXPIRED          9
+
+1 row selected.
+
+SYS@FREE> -- 4) el alert log
+SYS@FREE> SELECT TO_CHAR(originating_timestamp, 'HH24:MI:SS') AS hora, message_text FROM v$diag_alert_ext
+  2  WHERE  message_text LIKE '%ORA-01555%' AND originating_timestamp > SYSTIMESTAMP - INTERVAL '15' MINUTE
+  3  ORDER  BY originating_timestamp DESC FETCH FIRST 2 ROWS ONLY;
+
+HORA     MESSAGE_TEXT
+-------- ----------------------------------------------------------------------------------------------------
+01:28:56 Errors in file /opt/oracle/diag/rdbms/free/FREE/trace/FREE_ora_6428.trc:
+         ORA-01555: snapshot too old: rollback segment number 20 with name "_SYSSMU20_3041943717$" too small
+
+01:28:28 Errors in file /opt/oracle/diag/rdbms/free/FREE/trace/FREE_ora_6348.trc:
+         ORA-01555: snapshot too old: rollback segment number 13 with name "_SYSSMU13_1627756177$" too small
+
+2 rows selected.
+
+SYS@FREE> Disconnected from Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free

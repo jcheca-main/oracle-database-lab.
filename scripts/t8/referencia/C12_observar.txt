@@ -1,0 +1,33 @@
+
+SYS@FREE> SET ECHO OFF
+
+NAME                         VALUE
+---------------------------- ----------
+fast_start_mttr_target       0
+log_checkpoint_interval      0
+
+2 rows selected.
+
+TARGET_MTTR ESTIMATED_MTTR RECOVERY_ESTIMATED_IOS ACTUAL_REDO_BLKS
+----------- -------------- ---------------------- ----------------
+          0              6                    262             2385
+
+1 row selected.
+
+== Variante de examen (1Z0-182): «Tras SHUTDOWN ABORT, ¿qué hace falta para abrir la base?»
+Solo STARTUP: la recuperación de la instancia es automática (SMON). Usa los ficheros de redo EN LÍNEA
+y el undo; no necesita copias de seguridad ni archivelogs. Pérdida de ficheros = recuperación del medio (Tema 9).
+FAST_START_MTTR_TARGET (s) fija cuánto puede tardar: Oracle adelanta los checkpoints para cumplirlo.
+
+== Lo que debes retener
+1. Lo confirmado sobrevive (durabilidad: redo + LGWR en el COMMIT); lo no confirmado desaparece (atomicidad: undo).
+2. Orden: roll forward (rehacer TODO, también lo no confirmado) -> abrir -> roll back (deshacer lo pendiente).
+3. La base se abre antes de terminar el roll back: lo deshacen SMON y las sesiones que tropiezan con esas filas.
+
+Session altered.
+
+2 rows updated.
+
+Commit complete.
+
+SYS@FREE> Disconnected from Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free

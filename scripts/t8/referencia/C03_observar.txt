@@ -1,0 +1,31 @@
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> SET ECHO OFF
+== Qué ha cambiado: la FK ya tiene índice
+
+INDEX_NAME       COLUMN_NAME
+---------------- ----------------
+IX_MOV_CUENTA    ID_CUENTA
+PK_MOVIMIENTO    ID_MOV
+
+2 rows selected.
+
+== Variante de examen: «Borrar en la tabla padre bloquea a toda la tabla hija. ¿Por qué?»
+Sin índice en la columna de la FK, el DELETE (o el UPDATE de la clave) en la padre tiene que esperar
+a toda transacción abierta en la hija: en 26ai, enq: TX con REQUEST = S(4) y la espera en la hija
+en versiones anteriores (y en muchas preguntas de examen), enq: TM - contention con un TM S(4).
+También es una causa clásica de ORA-00060 entre procesos que tocan padre e hija.
+
+== Lo que debes retener
+1. Si alguien espera en una tabla en la que no toca ninguna fila (o en un TM), busca una FK sin índice.
+2. Indexa toda FK cuya tabla padre reciba DELETE o UPDATE de la clave.
+3. CREATE INDEX ... ONLINE no bloquea el DML, pero espera a que terminen las transacciones abiertas.
+
+(En el aula el índice se borra al final para que INC-803 pueda provocarse; caso8 --preparar también lo quita)
+
+Index dropped.
+
+SYS@FREE> Disconnected from Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free

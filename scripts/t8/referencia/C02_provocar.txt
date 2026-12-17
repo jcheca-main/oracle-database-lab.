@@ -1,0 +1,37 @@
+
+==================== C02 · provocar · el procedimiento de producción y el lote nocturno ====================
+  0.4  DBA | SQL> CREATE OR REPLACE PROCEDURE u8.l8_transferir (p_origen NUMBER, p_destino NUMBER, p_importe NUMBER) AS
+  0.4  DBA |   2  BEGIN
+  0.4  DBA |   3    UPDATE u8.cuenta SET saldo = saldo - p_importe WHERE id_cuenta = p_origen;
+  0.4  DBA |   4    DBMS_SESSION.SLEEP(2);
+  0.4  DBA |   5    UPDATE u8.cuenta SET saldo = saldo + p_importe WHERE id_cuenta = p_destino;
+  0.4  DBA |   6  END;
+  0.4  DBA |   7  /
+  0.4  DBA | Procedure created.
+  0.4       -- El lote nocturno lanza dos transferencias cruzadas a la vez
+  0.6  L1  | SQL> EXEC DBMS_APPLICATION_INFO.SET_MODULE('L8-C02', 'lote L1')
+  0.6  L1  | PL/SQL procedure successfully completed.
+  0.6  L1  | SQL> DECLARE e VARCHAR2(60);
+  0.6  L1  |   2  BEGIN l8_transferir(201, 202, 10); INSERT INTO l8_lote VALUES (SYSTIMESTAMP, 'L1 201->202', 'OK'); COMMIT;
+  0.6  L1  |   3  EXCEPTION WHEN OTHERS THEN e := SUBSTR(SQLERRM, 1, 60); ROLLBACK;
+  0.6  L1  |   4    INSERT INTO l8_lote VALUES (SYSTIMESTAMP, 'L1 201->202', e); COMMIT; RAISE;
+  0.6  L1  |   5  END;
+  0.6  L1  |   6  /
+  1.2  L2  | SQL> EXEC DBMS_APPLICATION_INFO.SET_MODULE('L8-C02', 'lote L2')
+  1.2  L2  | PL/SQL procedure successfully completed.
+  1.2  L2  | SQL> DECLARE e VARCHAR2(60);
+  1.2  L2  |   2  BEGIN l8_transferir(202, 201, 20); INSERT INTO l8_lote VALUES (SYSTIMESTAMP, 'L2 202->201', 'OK'); COMMIT;
+  1.2  L2  |   3  EXCEPTION WHEN OTHERS THEN e := SUBSTR(SQLERRM, 1, 60); ROLLBACK;
+  1.2  L2  |   4    INSERT INTO l8_lote VALUES (SYSTIMESTAMP, 'L2 202->201', e); COMMIT; RAISE;
+  1.2  L2  |   5  END;
+  1.2  L2  |   6  /
+  5.9  L2  | PL/SQL procedure successfully completed.
+  5.9  L1  | DECLARE e VARCHAR2(60);
+  5.9  L1  | *
+  5.9  L1  | ERROR at line 1:
+  5.9  L1  | ORA-00060: deadlock detected while waiting for resource
+  5.9  L1  | ORA-06512: at line 4
+  5.9  L1  | ORA-06512: at "U8.L8_TRANSFERIR", line 5
+  5.9  L1  | ORA-06512: at line 2
+  5.9  L1  | Help: https://docs.oracle.com/error-help/db/ora-00060/
+  5.9       -- Siguiente fase: caso8 C02 entender

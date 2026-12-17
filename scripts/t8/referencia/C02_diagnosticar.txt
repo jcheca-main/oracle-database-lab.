@@ -1,0 +1,60 @@
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> COLUMN cuando FORMAT A19
+SYS@FREE> COLUMN message_text FORMAT A95
+SYS@FREE> SET LINESIZE 140
+SYS@FREE> COLUMN payload FORMAT A118
+SYS@FREE> COLUMN text FORMAT A92
+SYS@FREE> -- 1) el alert log: ORA-00060 y el fichero de traza que lo detalla (últimos 30 minutos)
+SYS@FREE> SELECT TO_CHAR(originating_timestamp, 'YYYY-MM-DD HH24:MI:SS') AS cuando, message_text
+  2  FROM   v$diag_alert_ext
+  3  WHERE  message_text LIKE '%ORA-00060%' AND originating_timestamp > SYSTIMESTAMP - INTERVAL '30' MINUTE
+  4  ORDER  BY originating_timestamp DESC FETCH FIRST 2 ROWS ONLY;
+
+CUANDO              MESSAGE_TEXT
+------------------- -----------------------------------------------------------------------------------------------
+2026-12-02 01:32:57 ORA-00060: Deadlock detected. See Note 60.1 at My Oracle Support for Troubleshooting ORA-60 Err
+                    ors. More info in file /opt/oracle/diag/rdbms/free/FREE/trace/FREE_ora_7763.trc.
+
+2026-12-02 01:26:59 ORA-00060: Deadlock detected. See Note 60.1 at My Oracle Support for Troubleshooting ORA-60 Err
+                    ors. More info in file /opt/oracle/diag/rdbms/free/FREE/trace/FREE_ora_5721.trc.
+
+2 rows selected.
+
+SYS@FREE> -- 2) la traza, sin salir de SQL (V$DIAG_TRACE_FILE_CONTENTS): el grafo del interbloqueo (Deadlock graph)
+SYS@FREE> --    cada fila TX: el recurso, quién lo TIENE (holds X) y quién lo ESPERA (waits X); las dos sesiones forman un ciclo
+SYS@FREE> WITH f AS (SELECT REGEXP_SUBSTR(MAX(message_text) KEEP (DENSE_RANK LAST ORDER BY originating_timestamp), '[^/]+\.trc') AS fichero
+  2             FROM v$diag_alert_ext WHERE message_text LIKE '%ORA-00060%' AND message_text LIKE '%.trc%'),
+  3       g AS (SELECT MIN(line_number) AS l0 FROM v$diag_trace_file_contents, f
+  4             WHERE trace_filename = f.fichero AND payload LIKE 'Deadlock graph%')
+  5  SELECT RTRIM(c.payload, CHR(10)) AS payload
+  6  FROM   v$diag_trace_file_contents c, f, g
+  7  WHERE  c.trace_filename = f.fichero AND c.line_number BETWEEN g.l0 AND g.l0 + 6
+  8  ORDER  BY c.line_number;
+
+PAYLOAD
+----------------------------------------------------------------------------------------------------------------------
+Deadlock graph:
+                                          ------------Blocker(s)-----------  ------------Waiter(s)------------
+Resource Name                             process session holds waits serial  process session holds waits serial
+TX-00020010-000002E3-B4CA32AE-00000000         31     219     X        38241      82      54           X  51697
+TX-00040014-00000295-B4CA32AE-00000000         82      54     X        51697      31     219           X  38241
+
+----- Information for waiting sessions -----
+
+7 rows selected.
+
+SYS@FREE> -- 3) la causa en el código: cada transferencia bloquea las cuentas en el orden en que las recibe
+SYS@FREE> SELECT line, RTRIM(text, CHR(10)) AS text FROM dba_source WHERE owner = 'U8' AND name = 'L8_TRANSFERIR' AND text LIKE '%UPDATE%' ORDER BY line;
+
+      LINE TEXT
+---------- --------------------------------------------------------------------------------------------
+         3   UPDATE u8.cuenta SET saldo = saldo - p_importe WHERE id_cuenta = p_origen;
+         5   UPDATE u8.cuenta SET saldo = saldo + p_importe WHERE id_cuenta = p_destino;
+
+2 rows selected.
+
+SYS@FREE> Disconnected from Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free

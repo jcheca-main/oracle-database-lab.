@@ -1,0 +1,40 @@
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> SELECT segmento, NVL2(segmento, 'valor', 'NULL') AS que_es FROM u8.l8_vetado;
+
+SEGMENTO   QUE_E
+---------- -----
+PREMIUM    valor
+           NULL
+
+2 rows selected.
+
+SYS@FREE> SELECT CASE WHEN 'ESTANDAR' NOT IN ('PREMIUM', NULL) THEN 'TRUE' ELSE 'NO ES TRUE (UNKNOWN)' END AS estandar_not_in
+  2  FROM dual;
+
+ESTANDAR_NOT_IN
+--------------------
+NO ES TRUE (UNKNOWN)
+
+1 row selected.
+
+SYS@FREE> SELECT COUNT(*) AS todas, COUNT(segmento) AS con_segmento FROM u8.l8_vetado;
+
+     TODAS CON_SEGMENTO
+---------- ------------
+         2            1
+
+1 row selected.
+
+SYS@FREE> SELECT text FROM dba_views WHERE owner = 'U8' AND view_name = 'L8_CAMPANA';
+
+TEXT
+----------------------------------------------------------------------------------------------------------------------------------
+SELECT id_cliente, nombre FROM u8.cliente WHERE segmento NOT IN (SELECT segmento FROM u8.l8_vetado)
+
+1 row selected.
+
+SYS@FREE> Disconnected from Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free

@@ -1,0 +1,6 @@
+
+==================== C12 · validar · ¿qué sobrevivió? ====================
+OK    FREEPDB1 abierta (READWRITE)
+OK    cuenta 1 (confirmada antes de la caída) (1111)
+OK    cuenta 2 (NO confirmada: se deshizo) (1000)
+OK    el alert log registra la recuperación de la instancia (Completed crash recovery)

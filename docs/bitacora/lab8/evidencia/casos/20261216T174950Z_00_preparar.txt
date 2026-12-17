@@ -1,0 +1,138 @@
+== EVIDENCIA alumno=E017 hora=2026-12-16T17:49:50Z origen=t8/00_preparar
+== EVIDENCIA contenedor=f49e437017b9 dbid=1509902213 arranque=2026-12-16T17:39:38 scn=10548728
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> SET ECHO OFF FEEDBACK OFF
+SYS@FREE> CREATE TABLESPACE tbs_u8 DATAFILE 'tbs_u8_01.dbf' SIZE 200M AUTOEXTEND ON NEXT 50M MAXSIZE 2G;
+
+Tablespace created.
+
+SYS@FREE> CREATE USER u8 IDENTIFIED BY "&PWD_DEMO" DEFAULT TABLESPACE tbs_u8 QUOTA UNLIMITED ON tbs_u8;
+
+User created.
+
+SYS@FREE> GRANT CREATE SESSION, CREATE TABLE, CREATE VIEW, CREATE PROCEDURE, CREATE SEQUENCE TO u8;
+
+Grant succeeded.
+
+SYS@FREE> GRANT SELECT ON v_$transaction TO u8;
+
+Grant succeeded.
+
+SYS@FREE> GRANT SELECT ON v_$database TO u8;
+
+Grant succeeded.
+
+SYS@FREE> GRANT SELECT ON v_$session TO u8;
+
+Grant succeeded.
+
+SYS@FREE> GRANT SELECT ON v_$mystat TO u8;
+
+Grant succeeded.
+
+SYS@FREE> GRANT SELECT ON v_$statname TO u8;
+
+Grant succeeded.
+
+SYS@FREE> GRANT SELECT ON v_$sql_plan_statistics_all TO u8;
+
+Grant succeeded.
+
+SYS@FREE> GRANT SELECT ON v_$sql TO u8;
+
+Grant succeeded.
+
+SYS@FREE> GRANT SELECT ON v_$sql_plan TO u8;
+
+Grant succeeded.
+
+SYS@FREE> GRANT EXECUTE ON dbms_lock TO u8;
+
+Grant succeeded.
+
+SYS@FREE> SET ECHO OFF
+
+Table created.
+
+Table created.
+
+Table created.
+
+2000 rows created.
+
+10000 rows created.
+
+1 row updated.
+
+1 row updated.
+
+1 row updated.
+
+200000 rows created.
+
+Commit complete.
+
+Table created.
+
+6 rows created.
+
+Table created.
+
+1 row created.
+
+4 rows created.
+
+1 row created.
+
+4 rows deleted.
+
+Commit complete.
+
+Table created.
+
+Table created.
+
+1 row created.
+
+Commit complete.
+
+PL/SQL procedure successfully completed.
+
+SYS@FREE> SELECT table_name, num_rows FROM dba_tables WHERE owner = 'U8' ORDER BY table_name;
+
+TABLE_NAME         NUM_ROWS
+---------------- ----------
+CLIENTE                2000
+CUENTA                10000
+GUARDIA                   2
+L8_INC_REGISTRO           0
+L8_STOCK                  1
+MOVIMIENTO           200000
+PAGO_PENDIENTE            6
+
+7 rows selected.
+
+SYS@FREE> SELECT id_cuenta, titular, saldo FROM u8.cuenta WHERE id_cuenta <= 3 ORDER BY 1;
+
+ ID_CUENTA TITULAR               SALDO
+---------- ---------------- ----------
+         1 Ana                    1000
+         2 Bruno                  1000
+         3 Carla                  1000
+
+3 rows selected.
+
+SYS@FREE> SELECT COUNT(*) AS l8_listo FROM u8.l8_stock;
+
+  L8_LISTO
+----------
+         1
+
+1 row selected.
+
+SYS@FREE> Disconnected from Oracle AI Database 26ai Free Release 23.26.3.0.0 - Develop, Learn, and Run for Free
+OK    Banco U8 listo (200 000 movimientos, 10 000 cuentas, undo en UNDOTBS1)

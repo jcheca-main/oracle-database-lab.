@@ -1,0 +1,7 @@
+
+==================== C08 · validar · una transferencia imposible y una posible ====================
+  0.4  APP | ORA-02290: check constraint (U8.CK_SALDO_NO_NEGATIVO) violated
+OK    la transferencia imposible devuelve el error al que llama (ORA-02290)
+OK    suma de las cuentas 6 y 7 tras el fallo (2000)
+OK    saldo de la cuenta 6 tras transferir 300 (700)
+OK    saldo de la cuenta 7 tras transferir 300 (1300)
