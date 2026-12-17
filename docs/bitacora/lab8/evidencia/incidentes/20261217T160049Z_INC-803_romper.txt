@@ -1,0 +1,4 @@
+== EVIDENCIA alumno=E017 hora=2026-12-17T16:00:49Z origen=t8/INC-803_romper
+== EVIDENCIA contenedor=f49e437017b9 dbid=1509902213 arranque=2026-12-17T15:52:15 scn=12576147
+== INC-803 · romper · alumno E017 · semilla 17
+Roto: la baja de la cuenta 10117 no termina.
