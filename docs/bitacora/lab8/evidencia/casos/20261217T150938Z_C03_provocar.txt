@@ -1,0 +1,8 @@
+== EVIDENCIA alumno=E017 hora=2026-12-17T15:09:38Z origen=t8/C03_provocar
+== EVIDENCIA contenedor=f49e437017b9 dbid=1509902213 arranque=2026-12-17T14:54:23 scn=11566625
+
+==================== C03 · provocar · un INSERT en la tabla hija y un DELETE en la tabla padre ====================
+  2.3       -- S1 (cafetería): INSERT de un movimiento de la cuenta 55, aún sin COMMIT
+  4.4       -- S2 (proceso de bajas): DELETE de la cuenta 10003 (0 movimientos)
+  7.7       -- Estado: 1 sesión(es) esperando
+  7.7       -- Siguiente fase: caso8 C03 entender

@@ -1,0 +1,40 @@
+== EVIDENCIA alumno=E017 hora=2026-12-16T18:34:05Z origen=t8/C01_solucionar
+== EVIDENCIA contenedor=f49e437017b9 dbid=1509902213 arranque=2026-12-16T17:39:38 scn=10559115
+
+==================== C01 · solucionar · terminar al bloqueador y prevenir que se repita ====================
+  0.5  DBA | SQL> -- 1) el bloqueador: el SID y SERIAL# que BLOCKING_SESSION señala (siempre los dos: el SID se reutiliza)
+  0.5  DBA | SQL> COLUMN orden FORMAT A62
+  0.5  DBA | SQL> SELECT 'ALTER SYSTEM KILL SESSION ''' || sid || ',' || serial# || ''' IMMEDIATE;' AS orden
+  0.5  DBA |   2  FROM   v$session WHERE sid IN (SELECT blocking_session FROM v$session WHERE module = 'L8-C01');
+  0.5  DBA | ORDEN
+  0.5  DBA | --------------------------------------------------------------
+  0.5  DBA | ALTER SYSTEM KILL SESSION '23,35733' IMMEDIATE;
+  0.5  DBA | 1 row selected.
+  0.6  DBA | SQL> DECLARE v VARCHAR2(200);
+  0.6  DBA |   2  BEGIN
+  0.6  DBA |   3    FOR s IN (SELECT sid, serial# FROM v$session WHERE sid IN (SELECT blocking_session FROM v$session WHERE module = 'L8-C01')) LOOP
+  0.6  DBA |   4      v := 'ALTER SYSTEM KILL SESSION ''' || s.sid || ',' || s.serial# || ''' IMMEDIATE';
+  0.6  DBA |   5      EXECUTE IMMEDIATE v;
+  0.6  DBA |   6      DBMS_OUTPUT.PUT_LINE('ejecutado: ' || v);
+  0.6  DBA |   7    END LOOP;
+  0.6  DBA |   8  END;
+  0.6  DBA |   9  /
+  0.7  DBA | PL/SQL procedure successfully completed.
+  0.7  DBA | SQL> EXEC DBMS_SESSION.SLEEP(3)
+  3.8  DBA | PL/SQL procedure successfully completed.
+  3.8  DBA | SQL> SELECT action, status, event FROM v$session WHERE module = 'L8-C01' ORDER BY action;
+  3.8  DBA | ACTION           STATUS    EVENT
+  3.8  DBA | ---------------- --------- --------------------------------
+  3.8  DBA | transferencia-1  INACTIVE  SQL*Net message from client
+  3.8  DBA | transferencia-2  INACTIVE  SQL*Net message from client
+  3.8  DBA | transferencia-3  INACTIVE  SQL*Net message from client
+  3.8  DBA | 3 rows selected.
+  3.9  DBA | SQL> -- 2) prevención (26ai): una sesión inactiva que bloquea más de 5 minutos se termina sola
+  3.9  DBA | SQL> ALTER SYSTEM SET max_idle_blocker_time = 5;
+  4.0  DBA | System altered.
+  4.0  DBA | SQL> SELECT name, value FROM v$parameter WHERE name = 'max_idle_blocker_time';
+  4.0  DBA | NAME                         VALUE
+  4.0  DBA | ---------------------------- --------------------
+  4.1  DBA | max_idle_blocker_time        5
+  4.1  DBA | 1 row selected.
+  4.1       -- Las transferencias que esperaban ya han confirmado; la de Ana (-10) se ha deshecho: se lo dices a Ana
